@@ -65,7 +65,7 @@ def budget(c, rgid):
     notifications = {f"actual{n}": {"enabled": True, "operator": "GreaterThanOrEqualTo", "threshold": n,
                                     "thresholdType": "Actual", "contactEmails": [c["email"]]} for n in (20, 50, 80)}
     rest("put", f"https://management.azure.com{rgid}/providers/Microsoft.Consumption/budgets/project-budget?api-version=2023-11-01",
-         {"properties": {"category": "Cost", "amount": float(os.getenv("PROJECT_BUDGET_AMOUNT", "25")), "timeGrain": "Monthly",
+         {"properties": {"category": "Cost", "amount": float(os.getenv("PROJECT_BUDGET_AMOUNT", str(c.get("budget_amount", 22)))), "timeGrain": "Monthly",
                          "timePeriod": {"startDate": start, "endDate": end}, "notifications": notifications}})
 
 
@@ -186,6 +186,11 @@ def finalize(c):
     az("eventgrid", "event-subscription", "create", "-n", "blob-to-dispatcher", "--source-resource-id", storage["id"],
        "--endpoint-type", "azurefunction", "--endpoint", function["id"] + "/functions/dispatcher",
        "--included-event-types", "Microsoft.Storage.BlobCreated", "--subject-begins-with", "/blobServices/default/containers/input/")
+    # Event Grid and Insights can add resources after bootstrap's tagging pass.
+    for resource in az("resource", "list", "-g", n["rg"]):
+        if (resource.get("tags") or {}).get("projet") != "dscc":
+            az("tag", "update", "--resource-id", resource["id"], "--operation", "Merge",
+               "--tags", "projet=dscc", "equipe=" + c["team"])
     az("storage", "blob", "upload", "--account-name", n["st"], "-c", "models", "-n", "model-1.0.0.joblib", "-f", ROOT / "model/model-1.0.0.joblib", "--overwrite")
     print("Pipeline connected. Dashboard:", storage["primaryEndpoints"]["web"])
 

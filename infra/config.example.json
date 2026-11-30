@@ -7,5 +7,7 @@
   "email": "saisharan.kolluru@edu.ece.fr",
   "metadata_backend": "cosmos",
   "image_tag": "1.0.0",
+  "budget_amount": 22,
+  "budget_currency_note": "This team's subscription bills in EUR; 22 EUR stays below the 25 USD project envelope at the recorded rate. Review before deploying elsewhere.",
   "oidc_subject": "repo:saisharan29@157909942/azure-iris-capstone@1478301170:environment:production"
 }

@@ -8,7 +8,7 @@ from manage import ROOT, az, names
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('part', choices=['foundation', 'runtime', 'queries'])
+    parser.add_argument('part', choices=['foundation', 'runtime', 'queries', 'controls'])
     args = parser.parse_args()
     c = json.loads((ROOT / 'infra/config.json').read_text())
     n = names(c)
@@ -36,6 +36,25 @@ def main():
         report['output_blobs'] = [b['name'] for b in az('storage', 'blob', 'list', '--account-name', n['st'], '-c', 'output')]
         report['rejected_blobs'] = [b['name'] for b in az('storage', 'blob', 'list', '--account-name', n['st'], '-c', 'rejected')]
         report['poison'] = az('storage', 'message', 'peek', '--account-name', n['st'], '--queue-name', 'inference-requests-poison')
+    elif args.part == 'controls':
+        group = az('group', 'show', '-n', n['rg'])
+        app = az('containerapp', 'show', '-g', n['rg'], '-n', n['api'])
+        report['containers'] = [{k: container.get(k) for k in ('name', 'resources', 'probes')}
+                                for container in app['properties']['template']['containers']]
+        report['scale'] = app['properties']['template']['scale']
+        report['cors'] = az('functionapp', 'cors', 'show', '-g', n['rg'], '-n', n['func'])
+        storage = az('storage', 'account', 'show', '-g', n['rg'], '-n', n['st'])
+        event = az('eventgrid', 'event-subscription', 'show', '-n', 'blob-to-dispatcher', '--source-resource-id', storage['id'])
+        report['event_grid'] = {k: event.get(k) for k in ('name', 'provisioningState', 'filter', 'destination')}
+        workspace = az('monitor', 'log-analytics', 'workspace', 'show', '-g', n['rg'], '-n', n['law'])
+        report['workspace_cap'] = workspace['workspaceCapping']
+        identity = az('identity', 'show', '-g', n['rg'], '-n', n['identity'])
+        assignments = az('role', 'assignment', 'list', '--scope', group['id'], '--include-inherited')
+        report['deploy_roles'] = [{k: role.get(k) for k in ('roleDefinitionName', 'scope')}
+                                  for role in assignments if role['principalId'] == identity['principalId']]
+        report['federation'] = az('identity', 'federated-credential', 'show', '-g', n['rg'], '--identity-name', n['identity'], '-n', 'github-production')
+        report['budget'] = az('rest', '--method', 'get', '--url',
+                              f"https://management.azure.com{group['id']}/providers/Microsoft.Consumption/budgets/project-budget?api-version=2023-11-01")['properties']
     else:
         workspace = az('monitor', 'log-analytics', 'workspace', 'show', '-g', n['rg'], '-n', n['law'])
         queries = {
