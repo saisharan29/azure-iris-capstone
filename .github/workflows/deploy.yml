@@ -37,7 +37,7 @@ jobs:
         env:
           RG: ${{ vars.AZURE_RESOURCE_GROUP }}
           APP: ${{ vars.AZURE_CONTAINER_APP }}
-        run: az containerapp update -g "$RG" -n "$APP" --image "ghcr.io/${GITHUB_REPOSITORY,,}/api:$GITHUB_SHA" --set-env-vars "COMMIT_SHA=$GITHUB_SHA"
+        run: az containerapp update -g "$RG" -n "$APP" --image "ghcr.io/${GITHUB_REPOSITORY,,}/api:$GITHUB_SHA" --set-env-vars "COMMIT_SHA=$GITHUB_SHA" --output none
       - uses: Azure/functions-action@v1
         with:
           app-name: ${{ vars.AZURE_FUNCTION_APP }}
