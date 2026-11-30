@@ -23,3 +23,11 @@
 - What is OIDC? GitHub exchanges a short-lived workload identity token for Azure access bound to the exact repo/environment subject.
 - Does a budget stop costs? No. It sends alerts; daily monitoring and cleanup enforce the practical spending envelope.
 - Why no bonus yet? First establish mandatory cloud evidence; optional bonuses must not jeopardize the $25 cap.
+
+## Cross-topic practice
+
+- Ashwini answers a pipeline question: if Cosmos fails after the output blob is written, how does the retry avoid replacing the result?
+- Ayushi answers a security question: why can the GitHub identity deploy but not assign roles, and what does OIDC replace?
+- Sai sharan answers a model question: why fit the scaler only on training data, and why compare accuracy with macro-F1 and a baseline?
+
+These speaking allocations are suggestions for rehearsal. Each member must review the code they explain; they are not claims about who completed the implementation.

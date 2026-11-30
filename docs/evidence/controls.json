@@ -1,0 +1,152 @@
+{
+  "checked_at": "2026-11-30T19:50:34.887836+00:00",
+  "part": "controls",
+  "containers": [
+    {
+      "name": "api-iris-84e566a3",
+      "resources": {
+        "cpu": 0.25,
+        "ephemeralStorage": "1Gi",
+        "memory": "0.5Gi"
+      },
+      "probes": [
+        {
+          "failureThreshold": 6,
+          "httpGet": {
+            "path": "/health",
+            "port": 8000
+          },
+          "initialDelaySeconds": 10,
+          "periodSeconds": 10,
+          "timeoutSeconds": 5,
+          "type": "Liveness"
+        },
+        {
+          "failureThreshold": 6,
+          "httpGet": {
+            "path": "/health",
+            "port": 8000
+          },
+          "initialDelaySeconds": 10,
+          "periodSeconds": 10,
+          "timeoutSeconds": 5,
+          "type": "Readiness"
+        }
+      ]
+    }
+  ],
+  "scale": {
+    "cooldownPeriod": null,
+    "maxReplicas": 2,
+    "minReplicas": 0,
+    "pollingInterval": null,
+    "rules": [
+      {
+        "http": {
+          "metadata": {
+            "concurrentRequests": "10"
+          }
+        },
+        "name": "http-scaler"
+      }
+    ]
+  },
+  "cors": {
+    "allowedOrigins": [
+      "https://stiris84e566a3.z43.web.core.windows.net"
+    ],
+    "supportCredentials": false
+  },
+  "event_grid": {
+    "name": "blob-to-dispatcher",
+    "provisioningState": "Succeeded",
+    "filter": {
+      "advancedFilters": null,
+      "enableAdvancedFilteringOnArrays": null,
+      "includedEventTypes": [
+        "Microsoft.Storage.BlobCreated"
+      ],
+      "isSubjectCaseSensitive": null,
+      "subjectBeginsWith": "/blobServices/default/containers/input/",
+      "subjectEndsWith": ""
+    },
+    "destination": {
+      "deliveryAttributeMappings": null,
+      "endpointType": "AzureFunction",
+      "maxEventsPerBatch": 1,
+      "preferredBatchSizeInKilobytes": 64,
+      "resourceId": "/subscriptions/f8c69b36-e297-43ed-8fab-49bc93dd0ac9/resourceGroups/rg-projet-iris-ece/providers/Microsoft.Web/sites/func-iris-84e566a3/functions/dispatcher"
+    }
+  },
+  "workspace_cap": {
+    "dailyQuotaGb": 0.2,
+    "dataIngestionStatus": "RespectQuota",
+    "quotaNextResetTime": "2026-11-30T23:00:00Z"
+  },
+  "deploy_roles": [
+    {
+      "roleDefinitionName": "Contributor",
+      "scope": "/subscriptions/f8c69b36-e297-43ed-8fab-49bc93dd0ac9/resourceGroups/rg-projet-iris-ece"
+    }
+  ],
+  "federation": {
+    "audiences": [
+      "api://AzureADTokenExchange"
+    ],
+    "id": "/subscriptions/f8c69b36-e297-43ed-8fab-49bc93dd0ac9/resourcegroups/rg-projet-iris-ece/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-github-84e566a3/federatedIdentityCredentials/github-production",
+    "issuer": "https://token.actions.githubusercontent.com",
+    "name": "github-production",
+    "resourceGroup": "rg-projet-iris-ece",
+    "subject": "repo:saisharan29@157909942/azure-iris-capstone@1478301170:environment:production",
+    "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials"
+  },
+  "budget": {
+    "amount": 22.0,
+    "category": "Cost",
+    "currentSpend": {
+      "amount": 0.0,
+      "unit": "EUR"
+    },
+    "filter": {},
+    "notifications": {
+      "actual20": {
+        "contactEmails": [
+          "saisharan.kolluru@edu.ece.fr"
+        ],
+        "contactGroups": [],
+        "contactRoles": [],
+        "enabled": true,
+        "operator": "GreaterThanOrEqualTo",
+        "threshold": 20.0,
+        "thresholdType": "Actual"
+      },
+      "actual50": {
+        "contactEmails": [
+          "saisharan.kolluru@edu.ece.fr"
+        ],
+        "contactGroups": [],
+        "contactRoles": [],
+        "enabled": true,
+        "operator": "GreaterThanOrEqualTo",
+        "threshold": 50.0,
+        "thresholdType": "Actual"
+      },
+      "actual80": {
+        "contactEmails": [
+          "saisharan.kolluru@edu.ece.fr"
+        ],
+        "contactGroups": [],
+        "contactRoles": [],
+        "enabled": true,
+        "operator": "GreaterThanOrEqualTo",
+        "threshold": 80.0,
+        "thresholdType": "Actual"
+      }
+    },
+    "timeGrain": "Monthly",
+    "timePeriod": {
+      "endDate": "2027-11-01T00:00:00Z",
+      "startDate": "2026-11-01T00:00:00Z"
+    }
+  }
+}

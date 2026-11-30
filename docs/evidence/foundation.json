@@ -1,0 +1,164 @@
+{
+  "checked_at": "2026-11-30T19:49:37.859327+00:00",
+  "part": "foundation",
+  "group": {
+    "name": "rg-projet-iris-ece",
+    "location": "spaincentral",
+    "tags": {
+      "equipe": "iris-ece",
+      "projet": "dscc"
+    }
+  },
+  "cosmos": {
+    "name": "cosmos-iris-84e566a3",
+    "provisioningState": "Succeeded",
+    "enableFreeTier": true,
+    "locations": [
+      {
+        "documentEndpoint": "https://cosmos-iris-84e566a3-spaincentral.documents.azure.com:443/",
+        "failoverPriority": 0,
+        "id": "cosmos-iris-84e566a3-spaincentral",
+        "isZoneRedundant": false,
+        "locationName": "Spain Central",
+        "provisioningState": "Succeeded"
+      }
+    ]
+  },
+  "throughput": 400,
+  "partition_key": {
+    "kind": "Hash",
+    "paths": [
+      "/fileName"
+    ],
+    "systemKey": null,
+    "version": null
+  },
+  "resources": [
+    {
+      "name": "cosmos-iris-84e566a3",
+      "type": "Microsoft.DocumentDB/databaseAccounts",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "stiris84e566a3",
+      "type": "Microsoft.Storage/storageAccounts",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "log-iris-84e566a3",
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "appi-iris-84e566a3",
+      "type": "Microsoft.Insights/components",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "cae-iris-84e566a3",
+      "type": "Microsoft.App/managedEnvironments",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "api-iris-84e566a3",
+      "type": "Microsoft.App/containerApps",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "ASP-rgprojetirisece-f796",
+      "type": "Microsoft.Web/serverFarms",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "func-iris-84e566a3",
+      "type": "Microsoft.Web/sites",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "id-github-84e566a3",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "pipeline-email",
+      "type": "Microsoft.Insights/actiongroups",
+      "location": "global",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "pipeline-errors",
+      "type": "Microsoft.Insights/scheduledqueryrules",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "stiris84e566a3-1b675871-58b6-4c71-bf04-56e91e46e76f",
+      "type": "Microsoft.EventGrid/systemTopics",
+      "location": "spaincentral",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "Application Insights Smart Detection",
+      "type": "microsoft.insights/actiongroups",
+      "location": "global",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    },
+    {
+      "name": "Failure Anomalies - appi-iris-84e566a3",
+      "type": "microsoft.alertsmanagement/smartDetectorAlertRules",
+      "location": "global",
+      "tags": {
+        "equipe": "iris-ece",
+        "projet": "dscc"
+      }
+    }
+  ]
+}

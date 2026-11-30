@@ -1,0 +1,79 @@
+{
+  "checked_at": "2026-11-30T19:49:08.017341+00:00",
+  "part": "runtime",
+  "api_url": "https://api-iris-84e566a3.purplemeadow-c69e1809.spaincentral.azurecontainerapps.io",
+  "scale": {
+    "cooldownPeriod": null,
+    "maxReplicas": 2,
+    "minReplicas": 0,
+    "pollingInterval": null,
+    "rules": [
+      {
+        "http": {
+          "metadata": {
+            "concurrentRequests": "10"
+          }
+        },
+        "name": "http-scaler"
+      }
+    ]
+  },
+  "replicas": [],
+  "recent_url": "https://func-iris-84e566a3.azurewebsites.net/api/recent",
+  "function_config": {
+    "deployment": {
+      "storage": {
+        "authentication": {
+          "passwordSettingName": null,
+          "storageAccountConnectionStringName": "DEPLOYMENT_STORAGE_CONNECTION_STRING",
+          "type": "StorageAccountConnectionString",
+          "userAssignedIdentityResourceId": null,
+          "usernameSettingName": null
+        },
+        "type": "blobContainer",
+        "value": "https://stiris84e566a3.blob.core.windows.net/app-package-funciris84e566a3-6131059"
+      }
+    },
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "scaleAndConcurrency": {
+      "alwaysReady": [],
+      "instanceMemoryMB": 512,
+      "maximumInstanceCount": 100,
+      "triggers": null
+    },
+    "siteUpdateStrategy": {
+      "type": "Recreate"
+    }
+  },
+  "functions": [
+    "func-iris-84e566a3/dispatcher",
+    "func-iris-84e566a3/recent",
+    "func-iris-84e566a3/worker"
+  ],
+  "dashboard_url": "https://stiris84e566a3.z43.web.core.windows.net/",
+  "output_blobs": [
+    "09209ba2d12e7386997872f7d736089fa719d55980f19af17d8089d90fbd0903.json",
+    "41b92ce6a670bf7389f99123d9b5e52d940e67c2381438a50b7deee6bf903bd4.json",
+    "5ab95190de678efb24ee42413cc91b8ebbe61891eb65be2d4086a560911ad7fd.json",
+    "b5ea3d32cc009f5c1b300a82d7c3f07b2ec1692e1c54b713ee90b2a10c1eb375.json",
+    "cb800a6ae76e827389f14b91db5c8dbfa5841ded34893b32d9d4e8bb4c08c55b.json"
+  ],
+  "rejected_blobs": [
+    "89d393ea13ecd65e19e5219eb0dd0cba4e38f1277ff4f762c5b9dbec5f947a68/20261130T193457Z-invalid.json",
+    "89d393ea13ecd65e19e5219eb0dd0cba4e38f1277ff4f762c5b9dbec5f947a68/reason.json"
+  ],
+  "poison": [
+    {
+      "content": "eyJibG9iTmFtZSI6ICJkZWxpYmVyYXRlbHktbWlzc2luZy1kZW1vLmpzb24iLCAiZXRhZyI6ICJkZW1vLXBvaXNvbiIsICJzaXplIjogMSwgInRpbWVzdGFtcCI6ICIyMDI2LTExLTMwVDE5OjMyOjExLjY1MDk4NiswMDowMCJ9",
+      "dequeueCount": 0,
+      "expirationTime": "2026-12-07T19:34:10+00:00",
+      "id": "1ed4c890-2d87-4e32-8dba-3a5fbbac7ffc",
+      "insertionTime": "2026-11-30T19:34:10+00:00",
+      "popReceipt": null,
+      "timeNextVisible": null
+    }
+  ]
+}

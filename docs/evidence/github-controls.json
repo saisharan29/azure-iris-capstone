@@ -1,0 +1,27 @@
+{
+  "secrets": [
+    {
+      "name": "AZURE_CLIENT_ID"
+    },
+    {
+      "name": "AZURE_SUBSCRIPTION_ID"
+    },
+    {
+      "name": "AZURE_TENANT_ID"
+    }
+  ],
+  "reviewers": [
+    "saisharan29"
+  ],
+  "branch_policies": {
+    "total_count": 1,
+    "branch_policies": [
+      {
+        "id": 68930374,
+        "node_id": "MDE2OkdhdGVCcmFuY2hQb2xpY3k2ODkzMDM3NA==",
+        "name": "main",
+        "type": "branch"
+      }
+    ]
+  }
+}

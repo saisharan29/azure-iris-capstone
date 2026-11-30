@@ -9,7 +9,7 @@ Record the actual Azure system. A local demo is useful for rehearsal but does no
 | 1:10-2:00 | Upload samples/setosa.json | Show the result in output/ and the dashboard within a minute. Explain cold-start variability honestly. |
 | 2:00-2:30 | Upload samples/invalid.json | Open rejected/ and reason.json; invalid data never reaches inference. |
 | 2:30-3:15 | Poison scenario evidence | Run infra/manage.py poison beforehand if necessary. Show the five attempts and inference-requests-poison. |
-| 3:15-4:10 | Application Insights, 3 saved KQL queries, fired alert | Show actual telemetry and the received email; a scheduled alert can take over 15 minutes. |
+| 3:15-4:10 | Application Insights, 3 saved KQL queries, fired alert | Show actual telemetry and the fired alert; show the email only after confirming receipt. Scheduled evaluation can take over 15 minutes. |
 | 4:10-4:40 | Replica count, budget and cost analysis | Show min replicas zero, actual scale-to-zero evidence, EUR22 budget (below the US$25 envelope) and thresholds. |
 | 4:40-5:00 | Repository and close | Show README, metrics, costs and time log. State cleanup is after the defence. |
 

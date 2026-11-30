@@ -1,26 +1,42 @@
 # Verification record
 
-Verified on 30 November 2026. These are engineering checks, not substitutes for Azure deployment evidence.
+We checked the system on 30 November 2026 in Azure for Students, Spain Central. Screenshots are actual captures; JSON files are selected outputs from the authenticated Azure CLI or the live public API. Times in JSON are UTC.
 
-| Check | Result | Scope |
+| Check | Observed result | Evidence |
 |---|---|---|
-| Model training | Accuracy 0.9333; macro-F1 0.9333 | Held-out 30 rows, seed 42 |
-| Naive baseline | Accuracy 0.3333; macro-F1 0.1667 | Same test rows |
-| Local automated suite | 25 tests passed | API, dispatcher, rejection, idempotence, retry config, recent endpoint and alert trace |
-| Ruff | Passed | Original Python sources |
-| JavaScript syntax | Passed | web/app.js |
-| Local dashboard | Three real model predictions displayed; refresh works | Loopback demo, not Azure |
-| GitHub Python 3.12 CI | Passed on commit a520b63512f24b21c4108d016fb57a36d807de75 | https://github.com/saisharan29/azure-iris-capstone/actions/runs/46489761297 |
-| Container build | 219,537,546 bytes in the first CI build | Below 500 MB; non-root UID 10001 |
-| Container smoke checks | /health and /predict passed in CI | Docker on GitHub runner |
-| GHCR publish | Version and commit SHA tags published | Public anonymous OCI manifest request returned HTTP 200 |
-| Production approval | Required reviewer and main-only policy configured | GitHub environment, not yet deployed |
-| PDF layout | All five pages visually reviewed; cost draft is one page | Submission guide, cost report, defence notes |
+| Model | Accuracy 0.9333 and macro-F1 0.9333 on 30 held-out rows | model/metrics.json |
+| Baseline | Accuracy 0.3333, macro-F1 0.1667 on the same split | model/metrics.json |
+| Automated tests | 25 passed; Ruff and JavaScript syntax checks passed | CI workflow; local Python 3.11 and CI Python 3.12 |
+| Container | Initial CI image 219,537,546 bytes; non-root UID 10001; health/predict smoke checks passed | GitHub CI |
+| Image publishing | Version and SHA tags; anonymous GHCR pull verified | Public GHCR package |
+| Approved OIDC deployment | Successful run 46496428120; /version matched commit 6dfa961d84aa9daadf828d88ffdd4b1b5697bf67 | github-deploy.jpg and Actions logs |
+| Cosmos | Free Tier enabled, 400 shared RU/s, /fileName | foundation.json |
+| Function runtime | Python 3.12 Flex, 512 MB; dispatcher, worker, recent | runtime.json; functions-runtime.png |
+| Valid upload | Output and Cosmos-backed recent endpoint reached in 18.68 seconds | cloud-verification.json; valid-result.png |
+| Invalid upload | Negative feature rejected with saved validation reason | rejected-reason.json; rejected.png |
+| Poison | Missing input produced five failed worker requests, then a poison-queue message | poison-five-attempts.png; poison.png; runtime.json |
+| Dashboard | Four rows became five without clicking refresh; new file dashboard-auto-refresh-20261130.json | dashboard-azure.jpg; dashboard-results.jpg |
+| Custom metrics | inference_count and model_latency_ms returned samples | custom-metrics.png; queries.json |
+| KQL | Five unique inferences; five slowest files; real HTTP status counts | kql-inferences.png; kql-slowest.png; kql-http.png |
+| Error alert | Fired at 19:34:53 UTC; action was not suppressed | alerts.json; alert-fired.png |
+| Idle scaling | Actual replica list length reached 0 | replicas-zero.png |
+| Log cap | 0.2 GB/day on the explicit project workspace | log-cap.png |
+| Budget | EUR22 with actual-cost thresholds 20/50/80%; initial currentSpend EUR0 | budget.png; not a final cost reading |
 
-The initial image publication failed until OCI source metadata linked it to this repository. A dashboard script syntax error was repaired and the syntax check added to CI. The expanded tests caught a missing field in the test event fixture, which was corrected before the full suite passed. A separate plain error trace ensures the alert can query AppTraces even when exception details are exported to AppExceptions.
+Our first complete timing test used commit bcf5ce9, before the dashboard hostname correction. The later successful deployment used 6dfa961. Screenshots preserve the runs that produced the evidence; subsequent documentation commits do not change those historical results. The latest exact-commit build/deployment is visible in Actions.
 
-## Not yet verified
+## Problems we fixed
 
-Azure account/region capacity; resource provisioning; deployed Function triggers and Cosmos/Table access; end-to-end cold-start time; actual retries/poison routing; cloud telemetry and fired alert; scale to zero; D15 costs and post-defence deletion. Azure CLI is installed in the task's work directory, but school sign-in is still required. No cloud success or final grade is claimed.
+We corrected the GHCR source linkage, a dashboard JavaScript syntax error, the Container Apps probe patch, GitHub's immutable-ID OIDC subject, and the Flex hostname lookup. School device-code sign-in failed with 53003, so we used authenticated portal Cloud Shell. We explicitly installed the Log Analytics extension after an unattended command waited for an install prompt. We excluded empty inference IDs and non-HTTP code 0 from the relevant KQL summaries.
 
-Tests on this computer used Python 3.11; GitHub CI uses the required Python 3.12. Final commit verification is visible in the repository's Actions tab. Third-party dependencies emit one local deprecation warning; no application test failed in the recorded pass.
+Owner access did not automatically grant Blob data access through `--auth-mode login`. Interactive evidence downloads used the owner's existing key-retrieval capability without displaying or saving the key. Function runtime connections use its managed identity. We did not add a new subscription or alter the school's access policy.
+
+## Evidence still required from the team
+
+- Record the actual five-minute video and present the defence.
+- Confirm real student work durations and teammates' actual sessions.
+- Read D15 Cost Analysis filtered on projet=dscc, then explain the gap in the same currency.
+- After the defence, delete the project group and capture group absence and the remaining group list.
+- If showing the notification email, verify its receipt in the team's inbox. A fired alert and configured email action are already evidenced; inbox receipt is not claimed.
+
+The 18.68-second measurement is one observed run, not a latency guarantee. Scale-to-zero cold starts and telemetry ingestion delays can vary. Budget alerts do not enforce a hard spending limit. We do not claim a final grade.

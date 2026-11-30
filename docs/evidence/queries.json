@@ -1,0 +1,182 @@
+{
+  "checked_at": "2026-11-30T19:45:03.735280+00:00",
+  "part": "queries",
+  "inferences": [
+    {
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T19:00:00Z",
+      "UniqueInferences": "5"
+    }
+  ],
+  "slowest": [
+    {
+      "DurationMs": "4.564479000009669",
+      "File": "dashboard-auto-refresh-20261130.json",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T19:37:10.092411Z"
+    },
+    {
+      "DurationMs": "3.3022779999996033",
+      "File": "20261130T193457Z-setosa.json",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T19:35:09.510542Z"
+    },
+    {
+      "DurationMs": "2.8511259999959293",
+      "File": "verify-1796067232.json",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T19:34:10.071755Z"
+    },
+    {
+      "DurationMs": "0.6876859999991325",
+      "File": "20261130T193457Z-versicolor.json",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T19:35:09.624094Z"
+    },
+    {
+      "DurationMs": "0.6830550000014313",
+      "File": "20261130T193457Z-virginica.json",
+      "TableName": "PrimaryResult",
+      "TimeGenerated": "2026-11-30T19:35:09.729001Z"
+    }
+  ],
+  "http": [
+    {
+      "Requests": "21",
+      "ResultCode": "200",
+      "TableName": "PrimaryResult"
+    }
+  ],
+  "metrics": [
+    {
+      "Name": "inference_count",
+      "Samples": "4",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "model_latency_ms",
+      "Samples": "4",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "recent Count",
+      "Samples": "18",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "recent AvgDurationMs",
+      "Samples": "18",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "recent MaxDurationMs",
+      "Samples": "18",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "recent MinDurationMs",
+      "Samples": "18",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "recent Successes",
+      "Samples": "18",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "recent Failures",
+      "Samples": "18",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "recent SuccessRate",
+      "Samples": "18",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "dispatcher Count",
+      "Samples": "4",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "dispatcher AvgDurationMs",
+      "Samples": "4",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "dispatcher MaxDurationMs",
+      "Samples": "4",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "dispatcher MinDurationMs",
+      "Samples": "4",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "dispatcher Successes",
+      "Samples": "4",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "dispatcher Failures",
+      "Samples": "4",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "dispatcher SuccessRate",
+      "Samples": "4",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "_APPRESOURCEPREVIEW_",
+      "Samples": "32",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "worker Count",
+      "Samples": "7",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "worker AvgDurationMs",
+      "Samples": "7",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "worker MaxDurationMs",
+      "Samples": "7",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "worker MinDurationMs",
+      "Samples": "7",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "worker Successes",
+      "Samples": "7",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "worker Failures",
+      "Samples": "7",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "worker SuccessRate",
+      "Samples": "7",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "azure.functions.health_check.reports",
+      "Samples": "75",
+      "TableName": "PrimaryResult"
+    },
+    {
+      "Name": "azure.functions.health_check.unhealthy_checks",
+      "Samples": "2",
+      "TableName": "PrimaryResult"
+    }
+  ]
+}
