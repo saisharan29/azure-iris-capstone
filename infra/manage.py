@@ -143,11 +143,11 @@ def bootstrap(c):
     for key, value in variables.items():
         subprocess.run(["gh", "variable", "set", key, "--body", value, "--repo", c["repository"]], check=True)
     action = az("monitor", "action-group", "create", "-n", "pipeline-email", "-g", n["rg"], "--short-name", "iris-alert", "--action", "email", "team", c["email"])
-    query = 'AppTraces | where Message == "pipeline_failed"'
+    query = 'AppTraces | where Message == "pipeline_failed" | summarize ErrorRatePerMinute=count()/15.0'
     rest("put", f"https://management.azure.com{group['id']}/providers/Microsoft.Insights/scheduledQueryRules/pipeline-errors?api-version=2023-12-01",
          {"location": c["location"], "properties": {"displayName": "Pipeline failure", "severity": 2, "enabled": True,
           "evaluationFrequency": "PT15M", "windowSize": "PT15M", "scopes": [workspace["id"]],
-          "criteria": {"allOf": [{"query": query, "timeAggregation": "Count", "operator": "GreaterThan", "threshold": 0,
+          "criteria": {"allOf": [{"query": query, "timeAggregation": "Maximum", "metricMeasureColumn": "ErrorRatePerMinute", "operator": "GreaterThan", "threshold": 0,
                                    "failingPeriods": {"numberOfEvaluationPeriods": 1, "minFailingPeriodsToAlert": 1}}]},
           "actions": {"actionGroups": [action["id"]]}, "autoMitigate": True, "skipQueryValidation": True}})
     taggable = {"microsoft.storage/storageaccounts", "microsoft.documentdb/databaseaccounts",

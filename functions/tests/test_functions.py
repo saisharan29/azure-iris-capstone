@@ -63,3 +63,14 @@ def test_recent_outage_is_503(store):
     store.recent.side_effect = ConnectionError("unavailable")
     response = module.recent.build().get_user_function()(func.HttpRequest("GET", "http://localhost/api/recent", body=b""))
     assert response.status_code == 503
+
+
+def test_worker_failure_is_retried_and_emits_alert_trace(store, monkeypatch, caplog):
+    def fail(*args):
+        raise TimeoutError("API unavailable")
+    monkeypatch.setattr(module, "process", fail)
+    message = Mock()
+    message.get_body.return_value = b'{"blobName":"x.json","etag":"v1"}'
+    with pytest.raises(TimeoutError):
+        module.worker.build().get_user_function()(message)
+    assert any(record.message == "pipeline_failed" and record.exc_info is None for record in caplog.records)

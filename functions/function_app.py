@@ -75,7 +75,9 @@ def worker(msg: func.QueueMessage):
                                                    "durationMs": result["durationMs"]})
     except Exception:
         errors.add(1)
-        logging.exception("pipeline_failed")
+        # A plain error log stays in AppTraces; exception records may go to AppExceptions.
+        logging.error("pipeline_failed")
+        logging.exception("pipeline_failure_detail")
         raise  # The Functions host retries, then moves the message to -poison after five attempts.
 
 
