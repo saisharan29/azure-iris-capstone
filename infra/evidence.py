@@ -27,7 +27,7 @@ def main():
         report['api_url'] = 'https://' + app['properties']['configuration']['ingress']['fqdn']
         report['scale'] = app['properties']['template']['scale']
         report['replicas'] = az('containerapp', 'replica', 'list', '-g', n['rg'], '-n', n['api'])
-        function = az('functionapp', 'show', '-g', n['rg'], '-n', n['func'])
+        function = az('resource', 'show', '-g', n['rg'], '-n', n['func'], '--resource-type', 'Microsoft.Web/sites', '--api-version', '2024-04-01')['properties']
         report['recent_url'] = 'https://' + function['defaultHostName'] + '/api/recent'
         report['function_config'] = function.get('functionAppConfig')
         report['functions'] = [f['name'] for f in az('functionapp', 'function', 'list', '-g', n['rg'], '-n', n['func'])]

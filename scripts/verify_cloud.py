@@ -17,7 +17,7 @@ def main():
     n = names(config)
     az("account", "set", "--subscription", config["subscription"], json_output=False)
     host = az("containerapp", "show", "-g", n["rg"], "-n", n["api"])["properties"]["configuration"]["ingress"]["fqdn"]
-    function_host = az("functionapp", "show", "-g", n["rg"], "-n", n["func"])["defaultHostName"]
+    function_host = az("resource", "show", "-g", n["rg"], "-n", n["func"], "--resource-type", "Microsoft.Web/sites", "--api-version", "2024-04-01")["properties"]["defaultHostName"]
     report = {"timestamp": datetime.now(timezone.utc).isoformat(), "scope": "real Azure deployment"}
     with httpx.Client(timeout=60) as client:
         for endpoint in ("health", "version", "metrics"):
