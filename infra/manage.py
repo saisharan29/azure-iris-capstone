@@ -65,7 +65,7 @@ def budget(c, rgid):
     notifications = {f"actual{n}": {"enabled": True, "operator": "GreaterThanOrEqualTo", "threshold": n,
                                     "thresholdType": "Actual", "contactEmails": [c["email"]]} for n in (20, 50, 80)}
     rest("put", f"https://management.azure.com{rgid}/providers/Microsoft.Consumption/budgets/project-budget?api-version=2023-11-01",
-         {"properties": {"category": "Cost", "amount": 25, "timeGrain": "Monthly",
+         {"properties": {"category": "Cost", "amount": float(os.getenv("PROJECT_BUDGET_AMOUNT", "25")), "timeGrain": "Monthly",
                          "timePeriod": {"startDate": start, "endDate": end}, "notifications": notifications}})
 
 
@@ -149,7 +149,8 @@ def bootstrap(c):
     (ROOT / "infra/github-vars.json").write_text(json.dumps(variables, indent=2))
     if not os.getenv("SKIP_GITHUB_CONFIG"):
         for key, value in variables.items():
-            subprocess.run(["gh", "variable", "set", key, "--body", value, "--repo", c["repository"]], check=True)
+            kind = "secret" if key in {"AZURE_CLIENT_ID", "AZURE_TENANT_ID", "AZURE_SUBSCRIPTION_ID"} else "variable"
+            subprocess.run(["gh", kind, "set", key, "--body", value, "--repo", c["repository"]], check=True)
     action = az("monitor", "action-group", "create", "-n", "pipeline-email", "-g", n["rg"], "--short-name", "iris-alert", "--action", "email", "team", c["email"])
     query = 'AppTraces | where Message == "pipeline_failed" | summarize ErrorRatePerMinute=count()/15.0'
     rest("put", f"https://management.azure.com{group['id']}/providers/Microsoft.Insights/scheduledQueryRules/pipeline-errors?api-version=2023-12-01",

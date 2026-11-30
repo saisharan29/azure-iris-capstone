@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != ''
+    if: github.ref == 'refs/heads/main' && vars.AZURE_RESOURCE_GROUP != ''
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -30,9 +30,9 @@ jobs:
           exit 1
       - uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Deploy immutable API image
         env:
           RG: ${{ vars.AZURE_RESOURCE_GROUP }}
@@ -50,7 +50,8 @@ jobs:
           FUNC: ${{ vars.AZURE_FUNCTION_APP }}
         shell: bash
         run: |
-          printf 'window.IRIS_CONFIG = {apiBase:"https://%s.azurewebsites.net",local:false};\n' "$FUNC" > web/config.js
+          host=$(az functionapp show -g "$RG" -n "$FUNC" --query defaultHostName -o tsv)
+          printf 'window.IRIS_CONFIG = {apiBase:"https://%s",local:false};\n' "$host" > web/config.js
           key=$(az storage account keys list -g "$RG" -n "$ST" --query '[0].value' -o tsv)
           echo "::add-mask::$key"
           AZURE_STORAGE_KEY="$key" az storage blob upload-batch --account-name "$ST" -d '$web' -s web --overwrite
