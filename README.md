@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/saisharan29/azure-iris-capstone/actions/workflows/ci.yml/badge.svg)](https://github.com/saisharan29/azure-iris-capstone/actions/workflows/ci.yml)
 
-ECE Paris · Distributed Systems and AI · Capstone 2026–2027.
+ECE Paris Â· Distributed Systems and AI Â· Capstone 2026â€“2027.
 
 **Team:** Ashwini Pillanna, Ayushi, Sai sharan Kolluru.
 
-Upload four flower measurements as JSON. Azure validates the blob, queues it, calls a containerised classifier, persists the result, and refreshes the dashboard. This is a new capstone repository, separate from `iris-api-lab5`; it uses no Kubernetes.
+We built a pipeline that predicts an Iris species from four measurements in a JSON file. We validate each uploaded file, send it through a queue, call our FastAPI model, save the result and display it in a dashboard. We kept this capstone separate from our earlier `iris-api-lab5` repository because this assignment uses Functions and Container Apps.
 
 **Status:** implementation and local validation are available. Cloud deployment, actual costs, fired alerts, scale-to-zero screenshots and the final demonstration video must be verified against the integration Azure subscription. See [submission status](docs/submission-checklist.md). A local demo is not cloud evidence.
 
@@ -30,13 +30,13 @@ flowchart LR
   I --> L[Error alert / email]
 ```
 
-The three Functions share one Python 3.12 Flex Consumption app with 512 MB instances. Container Apps uses 0.25 vCPU, 0.5 GiB and 0–2 replicas. One explicitly provisioned Log Analytics workspace has a 0.2 GB/day cap. Blob storage is Standard LRS with versioning enabled. Cosmos has Free Tier and a database with 400 shared RU/s; Table Storage is an explicit fallback if capacity or existing Free Tier use prevents Cosmos.
+The three Functions share one Python 3.12 Flex Consumption app with 512 MB instances. Container Apps uses 0.25 vCPU, 0.5 GiB and 0â€“2 replicas. One explicitly provisioned Log Analytics workspace has a 0.2 GB/day cap. Blob storage is Standard LRS with versioning enabled. Cosmos has Free Tier and a database with 400 shared RU/s; Table Storage is an explicit fallback if capacity or existing Free Tier use prevents Cosmos.
 
 ## Dataset and model
 
 [UCI Iris](https://archive.ics.uci.edu/dataset/53/iris), Fisher (1936), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data is bundled with scikit-learn, so training needs no cloud compute. Cite the UCI dataset and retain attribution when distributing derivatives. Its 150 rows and four numeric features are well below the 50 MB limit. Feature order: sepal length, sepal width, petal length, petal width, all in cm. Targets: setosa, versicolor, virginica.
 
-Training: stratified 80/20 split (120 train, 30 test), seed 42, train-only standardisation and logistic regression. No hyperparameters are selected on the test set. Baseline: most-frequent class. Small sample size limits generalisation; this is a systems demonstration, not a botanical decision service.
+We chose Iris because it is small, openly licensed and fast enough for CPU inference. This let us spend our time on the distributed pipeline. We used a stratified 80/20 split (120 train, 30 test), seed 42, standardisation fitted only on training data and logistic regression. We compared it with a most-frequent-class baseline. We did not tune on the test set. With only 30 test examples, the scores are useful for this demonstration but do not establish broad real-world accuracy.
 
 | Held-out metric | Logistic regression | Naive baseline |
 |---|---:|---:|
@@ -78,17 +78,21 @@ Endpoints: `/health` includes load time; `/version` includes API/model/commit; `
 ## Deploy step by step
 
 1. Use the existing **Azure for Students** subscription, owned by the integration member. Do not upgrade to Pay-As-You-Go or add a new paid subscription. Install [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) and GitHub CLI. Run `az login` and `gh auth login`; never put credentials in configuration files.
-2. `az account list -o table` and select the student subscription. Copy `infra/config.example.json` to ignored `infra/config.json`. Fill subscription ID, a globally unique 6–10 character lowercase suffix, and an allowed region. Team label defaults to `iris-ece`. Alert email is prefilled from the team owner's instruction.
+2. `az account list -o table` and select the student subscription. Copy `infra/config.example.json` to ignored `infra/config.json`. Fill subscription ID, a globally unique 6â€“10 character lowercase suffix, and an allowed region. Team label defaults to `iris-ece`. Alert email is prefilled from the team owner's instruction.
 3. Run `python infra/manage.py preflight`. Inspect `az policy assignment list --disable-scope-strict-match` and `az functionapp list-flexconsumption-locations`. The region must be allowed by the subscription and offer Flex and Container Apps. Record the actual choice and justification below. Register providers if preflight indicates they are absent.
-4. Ensure GitHub CI is green and the versioned GHCR image exists. **A public repository does not automatically make its GHCR package public.** In your GitHub profile → Packages → `azure-iris-capstone/api` → Package settings, set package visibility to public. Verify anonymous pull before Azure creation. Do not substitute a long-lived Azure password.
+4. Ensure GitHub CI is green and the versioned GHCR image exists. **A public repository does not automatically make its GHCR package public.** In your GitHub profile â†’ Packages â†’ `azure-iris-capstone/api` â†’ Package settings, set package visibility to public. Verify anonymous pull before Azure creation. Do not substitute a long-lived Azure password.
 5. Configure GitHub environment `production` with a required reviewer and only branch `main`. The project owner can review the deployment; a teammate reviewer gives stronger separation. The provided workflow already references this environment.
-6. Run `python infra/manage.py bootstrap` as subscription owner. This provisions the $25 budget first, then Cosmos (to test region capacity), storage, capped monitoring, Container Apps, Functions, managed identities, owner-applied roles and the error alert. GitHub identifiers are stored as repository **variables**, not credentials. The command stops on any failed operation; inspect and resolve the error rather than repeatedly provisioning new resources.
+6. Run `python infra/manage.py bootstrap` as subscription owner. This provisions the $25 budget first, then Cosmos (to test region capacity), storage, capped monitoring, Container Apps, Functions, managed identities, owner-applied roles and the error alert. The three OIDC identifiers are stored as GitHub **secrets**; resource names use repository variables. No Azure password or key is stored in GitHub. The command stops on any failed operation; inspect and resolve the error rather than repeatedly provisioning new resources.
 7. In GitHub Actions run **Deploy** on main and approve the production environment. CI must have succeeded for that exact commit. The deploy job updates the immutable SHA-tagged image, remotely builds the Functions package, and uploads the dashboard. Contributor is scoped to the project group; it cannot assign roles. Dashboard upload uses a temporary in-memory account key retrieved with that role, masked in logs; no key is stored in GitHub or the repository. Functions use managed identity for blob/queue/database access.
 8. Run `python infra/manage.py finalize` **after the Functions code exists**. It creates the filtered Event Grid subscription and uploads the model to `models/`. New resources/role assignments can need several minutes to propagate; do not bypass authentication if it is not immediate.
 9. Run `python infra/manage.py demo`, open the printed static-site address, and capture valid/rejected results. Public API test: `curl -X POST https://<container-app-host>/predict -H "Content-Type: application/json" --data-binary @samples/setosa.json`. Use `curl.exe` on PowerShell.
 10. Run `python infra/manage.py poison` once. Wait for five failures, inspect `inference-requests-poison`, then capture the fired alert and email. The alert runs every 15 minutes; allow ingestion/evaluation delay. Keep the system alive until the defence, then clean it up.
 
-**Region decision:** pending authenticated policy/capacity inspection. Do not claim a region was tested until preflight and provisioning succeed. Keep all project resources in the same allowed region; action groups are a global Azure resource. If a region fails capacity, record the error and choose another allowed region before rerunning. Existing resources must be assessed before changing region; an Azure resource group location does not move its resources.
+**Region decision:** we selected Spain Central after checking the actual subscription policy and Flex location list in Azure Cloud Shell on 30 November 2026. The policy allowed Spain Central, Belgium Central, Austria East, Denmark East and Norway East. Spain Central passed both checks; service capacity still has to pass creation. We keep project resources in this region, except the global email action group.
+
+**Cloud Shell route:** our school blocked local Azure CLI device-code login with error 53003. The browser portal and its authenticated ephemeral Cloud Shell worked, so we used that supported route without copying tokens or changing school policy. In Cloud Shell we cloned this repository, ran `python infra/cloudshell.py --region spaincentral`, then `env PROJECT_BUDGET_AMOUNT=22 SKIP_GITHUB_CONFIG=1 python infra/manage.py bootstrap`. We configure the identifiers from `infra/github-vars.json` using the local authenticated GitHub CLI.
+
+**Currency:** Azure reports our subscription costs in EUR. We use a EUR22 project-group budget with 20/50/80% alerts, below the US$25 envelope at the ECB reference rate of 1 EUR = 1.0894 USD on 30 November 2026 (about US$23.97). This is a conservative currency adaptation, not a literal USD-denominated Azure budget. We still aim below US$5, check total project spending across November and December, and do not treat alerts as a cutoff. [ECB rate source](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.ff.html).
 
 For a private repo fallback, use only `workflow_dispatch`, remove `environment: production`, and bind the managed identity subject to `repo:OWNER/REPO:ref:refs/heads/main`, as permitted by the brief. The supplied public-repo workflow uses the production-environment subject.
 
@@ -124,7 +128,7 @@ AppTraces
 | summarize UniqueInferences=dcount(inferenceId) by bin(TimeGenerated, 1h)
 | render columnchart
 ```
-Screenshot: `docs/evidence/kql-inferences.png` (pending real Azure evidence).
+Screenshot: `docs/screenshots/kql-inferences.png` (pending real Azure evidence).
 
 **Five slowest files**
 ```kusto
@@ -134,7 +138,7 @@ AppTraces
 | top 5 by DurationMs desc
 | project TimeGenerated, File, DurationMs
 ```
-Screenshot: `docs/evidence/kql-slowest.png` (pending real Azure evidence).
+Screenshot: `docs/screenshots/kql-slowest.png` (pending real Azure evidence).
 
 **HTTP code distribution**
 ```kusto
@@ -142,9 +146,11 @@ AppRequests
 | summarize Requests=sum(ItemCount) by ResultCode
 | order by Requests desc
 ```
-Screenshot: `docs/evidence/kql-http.png` (pending real Azure evidence).
+Screenshot: `docs/screenshots/kql-http.png` (pending real Azure evidence).
 
 The scheduled alert computes `pipeline_failed` events per minute over a 15-minute window. An error rate >0 notifies the team's email action group. A separate plain error trace is emitted because exception details can be exported to AppExceptions instead of AppTraces. The deliberately missing-file queue message causes real failures; do not simulate a fired-alert screenshot.
+
+We chose public GHCR because GitHub Actions could build and publish our image without an Azure registry. Anonymous image access was checked. This avoids ACR charges and the student restriction on ACR Tasks. We try Cosmos Free Tier first because it fits the required metadata model; Table Storage is only our allowed fallback if Cosmos cannot be provisioned.
 
 ## Security and cost boundaries
 
@@ -159,7 +165,7 @@ The scheduled alert computes `pipeline_failed` events per minute over a 15-minut
 
 | Restriction | Implemented response | Observed in this project |
 |---|---|---|
-| Allowed-region policy | Preflight + single compatible region | Pending Azure inspection |
+| Allowed-region policy | Preflight + single compatible region | Spain Central passed policy and Flex checks |
 | No Entra app-registration rights | User-assigned managed identity + federated credential | Pending deployment |
 | ACR Tasks unavailable | Build in GitHub, publish GHCR | CI execution supplies evidence |
 | Static Web Apps region restriction | Blob static website | Pending deployment |
@@ -168,7 +174,7 @@ The scheduled alert computes `pipeline_failed` events per minute over a 15-minut
 | Contributor cannot assign roles | Owner bootstrap assigns roles once | Pending deployment |
 | Free private-repo approval limits | Public repo with production reviewer | Configured on GitHub |
 | Functions throttling/quotas | Retry once after a pause, then another allowed region; document failures | Not yet observed |
-| School Conditional Access blocks device-code sign-in | Try the standard Windows WAM flow; if still denied, ask school IT for the approved access method | Device-code flow denied with 53003; interactive sign-in pending |
+| School Conditional Access blocks device-code sign-in | We used the authenticated portal Cloud Shell without exporting tokens | Device-code flow denied with 53003; Cloud Shell succeeded |
 
 ## Submission
 
@@ -189,6 +195,6 @@ After the defence: `python infra/manage.py cleanup`. It asks you to type the exa
 - [Azure budget templates](https://learn.microsoft.com/azure/cost-management-billing/costs/quick-create-budget-template)
 - [Azure scheduled log alerts](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule)
 - [GHCR visibility and authentication](https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
-- Supplied ECE Paris project brief, November 2026, sections 4 and 9–10.
+- Supplied ECE Paris project brief, November 2026, sections 4 and 9â€“10.
 
 Chart.js 4.4.9 is vendored with its MIT licence. Project code is MIT; Iris data retains its own CC BY 4.0 terms. AI-assisted implementation: students must review, understand and accurately describe the work in their defence.

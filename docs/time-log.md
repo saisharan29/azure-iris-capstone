@@ -1,15 +1,18 @@
 # Time log
 
-Complete one row per actual student work session. Assistant-generated work is not automatically student work time.
+We have not reconstructed student working hours from automated build timestamps. The activities below happened on 30 November, but durations must be confirmed by the person who did the work. Assistant execution time is not a student work session.
 
-| Date | Member | Task | Minutes | Blocker / resolution |
-|---|---|---|---:|---|
-| | | | | |
+| Date | Member | Actual activity observed | Duration | Blocker / resolution |
+|---|---|---|---|---|
+| 2026-11-30 | Sai sharan Kolluru | Reviewed the brief, supplied team details, selected the public repository and student subscription | To confirm | Confirm actual start/end times |
+| 2026-11-30 | Sai sharan Kolluru | Tried school sign-in and supplied screenshots; approved the scoped Azure setup | To confirm | CLI device flow returned 53003; portal Cloud Shell was accessible |
+| YYYY-MM-DD | [Teammate name] | [Real task completed] | [Minutes] | [Blocker, if any] |
+| YYYY-MM-DD | [Teammate name] | [Real task completed] | [Minutes] | [Blocker, if any] |
 
 | Member | Total minutes | Total hours |
 |---|---:|---:|
-| Ashwini Pillanna | Not recorded | Not recorded |
-| Ayushi | Not recorded | Not recorded |
-| Sai sharan Kolluru | Not recorded | Not recorded |
+| Sai sharan Kolluru | To confirm | To confirm |
+| [Teammate name] | To fill from actual sessions | To fill |
+| [Teammate name] | To fill from actual sessions | To fill |
 
-Sum each member's session durations, then divide by 60. Keep the original session records in your repository.
+We sum the confirmed minutes for each member and divide by 60. These placeholders must be completed before D4 is ready to submit. Our named team is Ashwini Pillanna, Ayushi and Sai sharan Kolluru; speaking allocations are not evidence of work sessions.

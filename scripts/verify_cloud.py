@@ -17,6 +17,7 @@ def main():
     n = names(config)
     az("account", "set", "--subscription", config["subscription"], json_output=False)
     host = az("containerapp", "show", "-g", n["rg"], "-n", n["api"])["properties"]["configuration"]["ingress"]["fqdn"]
+    function_host = az("functionapp", "show", "-g", n["rg"], "-n", n["func"])["defaultHostName"]
     report = {"timestamp": datetime.now(timezone.utc).isoformat(), "scope": "real Azure deployment"}
     with httpx.Client(timeout=60) as client:
         for endpoint in ("health", "version", "metrics"):
@@ -34,7 +35,7 @@ def main():
         start = time.monotonic()
         az("storage", "blob", "upload", "--account-name", n["st"], "-c", "input", "-n", file_name, "-f", ROOT / "samples/setosa.json")
         while time.monotonic() - start < 90:
-            result = client.get(f"https://{n['func']}.azurewebsites.net/api/recent")
+            result = client.get(f"https://{function_host}/api/recent")
             if result.is_success:
                 matches = [r for r in result.json() if r["fileName"] == file_name]
                 if matches:
