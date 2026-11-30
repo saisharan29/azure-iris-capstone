@@ -80,7 +80,7 @@ def bootstrap(c):
     az("extension", "add", "--name", "application-insights", "--upgrade")
     for provider in ("Microsoft.Web", "Microsoft.App", "Microsoft.EventGrid", "Microsoft.DocumentDB",
                      "Microsoft.OperationalInsights", "Microsoft.Insights", "Microsoft.ManagedIdentity", "Microsoft.Storage"):
-        az("provider", "register", "--namespace", provider, "--wait")
+        az("provider", "register", "--namespace", provider)
     group = az("group", "create", "-n", n["rg"], "-l", c["location"], "--tags", "projet=dscc", "equipe=" + c["team"])
     budget(c, group["id"])  # Fail closed: create the budget before billable services.
     backend = c.get("metadata_backend", "cosmos")
