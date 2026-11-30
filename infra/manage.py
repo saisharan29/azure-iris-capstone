@@ -148,7 +148,7 @@ def bootstrap(c):
     az("functionapp", "cors", "add", "-n", n["func"], "-g", n["rg"], "--allowed-origins", origin)
     managed = az("identity", "create", "-n", n["identity"], "-g", n["rg"], "-l", c["location"])
     az("identity", "federated-credential", "create", "-n", "github-production", "--identity-name", n["identity"], "-g", n["rg"],
-       "--issuer", "https://token.actions.githubusercontent.com", "--subject", f"repo:{c['repository']}:environment:production", "--audiences", "api://AzureADTokenExchange")
+       "--issuer", "https://token.actions.githubusercontent.com", "--subject", c.get("oidc_subject", f"repo:{c['repository']}:environment:production"), "--audiences", "api://AzureADTokenExchange")
     az("role", "assignment", "create", "--assignee-object-id", managed["principalId"], "--assignee-principal-type", "ServicePrincipal", "--role", "Contributor", "--scope", group["id"])
     account = az("account", "show")
     variables = {"AZURE_CLIENT_ID": managed["clientId"], "AZURE_TENANT_ID": account["tenantId"], "AZURE_SUBSCRIPTION_ID": account["id"],
