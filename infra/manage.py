@@ -71,6 +71,7 @@ def budget(c, rgid):
 def bootstrap(c):
     n = names(c)
     az("account", "set", "--subscription", c["subscription"], json_output=False)
+    az("extension", "add", "--name", "application-insights", "--upgrade")
     for provider in ("Microsoft.Web", "Microsoft.App", "Microsoft.EventGrid", "Microsoft.DocumentDB",
                      "Microsoft.OperationalInsights", "Microsoft.Insights", "Microsoft.ManagedIdentity", "Microsoft.Storage"):
         az("provider", "register", "--namespace", provider, "--wait")
@@ -148,7 +149,16 @@ def bootstrap(c):
           "evaluationFrequency": "PT15M", "windowSize": "PT15M", "scopes": [workspace["id"]],
           "criteria": {"allOf": [{"query": query, "timeAggregation": "Count", "operator": "GreaterThan", "threshold": 0,
                                    "failingPeriods": {"numberOfEvaluationPeriods": 1, "minFailingPeriodsToAlert": 1}}]},
-          "actions": {"actionGroups": [action["id"]]}, "autoMitigate": True}})
+          "actions": {"actionGroups": [action["id"]]}, "autoMitigate": True, "skipQueryValidation": True}})
+    taggable = {"microsoft.storage/storageaccounts", "microsoft.documentdb/databaseaccounts",
+                "microsoft.operationalinsights/workspaces", "microsoft.insights/components",
+                "microsoft.app/managedenvironments", "microsoft.app/containerapps", "microsoft.web/sites",
+                "microsoft.web/serverfarms", "microsoft.managedidentity/userassignedidentities",
+                "microsoft.insights/actiongroups", "microsoft.insights/scheduledqueryrules"}
+    for resource in az("resource", "list", "-g", n["rg"]):
+        if resource["type"].lower() in taggable:
+            az("tag", "update", "--resource-id", resource["id"], "--operation", "Merge",
+               "--tags", "projet=dscc", "equipe=" + c["team"])
     print("Foundation ready. Run Deploy in GitHub, approve production, then run finalize.")
 
 
