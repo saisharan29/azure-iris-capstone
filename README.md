@@ -1,0 +1,193 @@
+# Iris: event-driven ML on Azure
+
+[![CI](https://github.com/saisharan29/azure-iris-capstone/actions/workflows/ci.yml/badge.svg)](https://github.com/saisharan29/azure-iris-capstone/actions/workflows/ci.yml)
+
+ECE Paris · Distributed Systems and AI · Capstone 2026–2027.
+
+**Team:** Ashwini Pillanna, Ayushi, Sai sharan Kolluru.
+
+Upload four flower measurements as JSON. Azure validates the blob, queues it, calls a containerised classifier, persists the result, and refreshes the dashboard. This is a new capstone repository, separate from `iris-api-lab5`; it uses no Kubernetes.
+
+**Status:** implementation and local validation are available. Cloud deployment, actual costs, fired alerts, scale-to-zero screenshots and the final demonstration video must be verified against the integration Azure subscription. See [submission status](docs/submission-checklist.md). A local demo is not cloud evidence.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Blob input] --> E[Event Grid]
+  E --> D[Dispatcher Function]
+  D -->|invalid| R[rejected + reason]
+  D -->|valid| Q[inference-requests]
+  Q --> W[Worker Function]
+  W --> A[FastAPI / Container Apps]
+  W --> O[output JSON]
+  W --> C[Cosmos DB or Table Storage]
+  W -->|5 failures| P[poison queue]
+  C --> H[Recent HTTP Function]
+  H --> S[Static dashboard / 30s refresh]
+  A -. metrics .-> I[Application Insights]
+  W -. logs .-> I
+  I --> L[Error alert / email]
+```
+
+The three Functions share one Python 3.12 Flex Consumption app with 512 MB instances. Container Apps uses 0.25 vCPU, 0.5 GiB and 0–2 replicas. One explicitly provisioned Log Analytics workspace has a 0.2 GB/day cap. Blob storage is Standard LRS with versioning enabled. Cosmos has Free Tier and a database with 400 shared RU/s; Table Storage is an explicit fallback if capacity or existing Free Tier use prevents Cosmos.
+
+## Dataset and model
+
+[UCI Iris](https://archive.ics.uci.edu/dataset/53/iris), Fisher (1936), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data is bundled with scikit-learn, so training needs no cloud compute. Cite the UCI dataset and retain attribution when distributing derivatives. Its 150 rows and four numeric features are well below the 50 MB limit. Feature order: sepal length, sepal width, petal length, petal width, all in cm. Targets: setosa, versicolor, virginica.
+
+Training: stratified 80/20 split (120 train, 30 test), seed 42, train-only standardisation and logistic regression. No hyperparameters are selected on the test set. Baseline: most-frequent class. Small sample size limits generalisation; this is a systems demonstration, not a botanical decision service.
+
+| Held-out metric | Logistic regression | Naive baseline |
+|---|---:|---:|
+| Accuracy | 0.9333 | 0.3333 |
+| Macro-F1 | 0.9333 | 0.1667 |
+
+Artifact: `model/model-1.0.0.joblib`, 1,668 bytes in the initial local build. Model-only p95 CPU latency in that run: about 0.89 ms (100 single-row calls; hardware-dependent, not end-to-end cloud latency). Exact run measurements and split indices are in [metrics.json](model/metrics.json). Retraining may update latency. Never load a model supplied by an untrusted user: joblib is executable serialization.
+
+## Run locally
+
+Install Python 3.12 (the required deployment runtime), Git and optionally Docker. From the repository:
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements-dev.txt
+python model/train.py
+ruff check .
+node --check web/app.js
+pytest -q
+python scripts/local_demo.py
+```
+
+Open http://127.0.0.1:8080. The local demo runs real predictions, duplicate-message handling and rejection validation, using local files. It does **not** emulate Event Grid, Functions retry delivery, managed identity or Azure monitoring. Files are under ignored `.local/`.
+
+Run the API separately:
+
+```bash
+uvicorn api.main:app --host 127.0.0.1 --port 8000
+curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d '{"features":[5.1,3.5,1.4,0.2]}'
+# PowerShell: curl.exe http://127.0.0.1:8000/predict -H "Content-Type: application/json" --data-binary @samples/setosa.json
+docker build -f api/Dockerfile -t iris-api:1.0.0 .
+docker run --rm -p 8000:8000 iris-api:1.0.0
+```
+
+Endpoints: `/health` includes load time; `/version` includes API/model/commit; `/predict` validates four finite positive measurements <=20 cm; `/metrics` returns process-local calls and average model latency. OpenTelemetry provides cross-process Azure metrics.
+
+## Deploy step by step
+
+1. Use the existing **Azure for Students** subscription, owned by the integration member. Do not upgrade to Pay-As-You-Go or add a new paid subscription. Install [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) and GitHub CLI. Run `az login` and `gh auth login`; never put credentials in configuration files.
+2. `az account list -o table` and select the student subscription. Copy `infra/config.example.json` to ignored `infra/config.json`. Fill subscription ID, a globally unique 6–10 character lowercase suffix, and an allowed region. Team label defaults to `iris-ece`. Alert email is prefilled from the team owner's instruction.
+3. Run `python infra/manage.py preflight`. Inspect `az policy assignment list --disable-scope-strict-match` and `az functionapp list-flexconsumption-locations`. The region must be allowed by the subscription and offer Flex and Container Apps. Record the actual choice and justification below. Register providers if preflight indicates they are absent.
+4. Ensure GitHub CI is green and the versioned GHCR image exists. **A public repository does not automatically make its GHCR package public.** In your GitHub profile → Packages → `azure-iris-capstone/api` → Package settings, set package visibility to public. Verify anonymous pull before Azure creation. Do not substitute a long-lived Azure password.
+5. Configure GitHub environment `production` with a required reviewer and only branch `main`. The project owner can review the deployment; a teammate reviewer gives stronger separation. The provided workflow already references this environment.
+6. Run `python infra/manage.py bootstrap` as subscription owner. This provisions the $25 budget first, then Cosmos (to test region capacity), storage, capped monitoring, Container Apps, Functions, managed identities, owner-applied roles and the error alert. GitHub identifiers are stored as repository **variables**, not credentials. The command stops on any failed operation; inspect and resolve the error rather than repeatedly provisioning new resources.
+7. In GitHub Actions run **Deploy** on main and approve the production environment. CI must have succeeded for that exact commit. The deploy job updates the immutable SHA-tagged image, remotely builds the Functions package, and uploads the dashboard. Contributor is scoped to the project group; it cannot assign roles. Dashboard upload uses a temporary in-memory account key retrieved with that role, masked in logs; no key is stored in GitHub or the repository. Functions use managed identity for blob/queue/database access.
+8. Run `python infra/manage.py finalize` **after the Functions code exists**. It creates the filtered Event Grid subscription and uploads the model to `models/`. New resources/role assignments can need several minutes to propagate; do not bypass authentication if it is not immediate.
+9. Run `python infra/manage.py demo`, open the printed static-site address, and capture valid/rejected results. Public API test: `curl -X POST https://<container-app-host>/predict -H "Content-Type: application/json" --data-binary @samples/setosa.json`. Use `curl.exe` on PowerShell.
+10. Run `python infra/manage.py poison` once. Wait for five failures, inspect `inference-requests-poison`, then capture the fired alert and email. The alert runs every 15 minutes; allow ingestion/evaluation delay. Keep the system alive until the defence, then clean it up.
+
+**Region decision:** pending authenticated policy/capacity inspection. Do not claim a region was tested until preflight and provisioning succeed. Keep all project resources in the same allowed region; action groups are a global Azure resource. If a region fails capacity, record the error and choose another allowed region before rerunning. Existing resources must be assessed before changing region; an Azure resource group location does not move its resources.
+
+For a private repo fallback, use only `workflow_dispatch`, remove `environment: production`, and bind the managed identity subject to `repo:OWNER/REPO:ref:refs/heads/main`, as permitted by the brief. The supplied public-repo workflow uses the production-environment subject.
+
+## Events, validation and retries
+
+Example Event Grid event (identifiers below are illustrative):
+
+```json
+{"id":"example-event","eventType":"Microsoft.Storage.BlobCreated","subject":"/blobServices/default/containers/input/blobs/setosa.json","eventTime":"2026-11-30T12:00:00Z","dataVersion":"","data":{"url":"https://ACCOUNT.blob.core.windows.net/input/setosa.json","eTag":"0xEXAMPLE","contentLength":35}}
+```
+
+Queue message before base64 encoding:
+
+```json
+{"blobName":"setosa.json","etag":"0xEXAMPLE","size":35,"timestamp":"2026-11-30T12:00:00+00:00"}
+```
+
+The dispatcher requires `.json`, <=16 KiB, four finite measurements, and no unknown fields. It validates the event's storage host, reads the actual blob properties and downloads with an ETag condition. Invalid files are copied to `rejected/<id>/<name>` with `reason.json`. Input originals remain for traceability. Encoding is base64 at queue transport, matching `host.json`.
+
+The worker reuses one HTTP client with a 50-second timeout (10 seconds to connect). The ID is SHA-256 of an unambiguous `[blobName, ETag]` encoding. It first checks an immutable output artifact. A create-only blob write selects one result if concurrent workers race; Cosmos upsert (or Table replace) uses that selected result. A database outage is repaired on retry without rerunning a completed inference. Processing remains **at least once**: concurrent invocations can call the API twice, but persist one result. Completion metrics count attempts; KQL deduplicates result IDs for unique counts.
+
+If the input has been overwritten, ETag reads fail rather than treating newer bytes as the old event. The old message can poison while a new BlobCreated event processes the new version. This is an explicit tradeoff; version-ID-based downloads would be an extension. No cross-service transaction is claimed.
+
+## Monitoring
+
+Use the Log Analytics workspace tables below, not the differently named Application Insights classic aliases. Full queries: [observability.kql](docs/observability.kql). Custom metrics include `inference_count` and `model_latency_ms` from the API, plus pipeline completion/errors. Avoid sampling away all small demo runs; keep the query time window broad enough for ingestion delay.
+
+**Inferences per hour**
+```kusto
+AppTraces
+| where Message == "inference_completed"
+| extend inferenceId = tostring(Properties.inferenceId)
+| summarize UniqueInferences=dcount(inferenceId) by bin(TimeGenerated, 1h)
+| render columnchart
+```
+Screenshot: `docs/evidence/kql-inferences.png` (pending real Azure evidence).
+
+**Five slowest files**
+```kusto
+AppTraces
+| where Message == "inference_completed"
+| extend File=tostring(Properties.fileName), DurationMs=todouble(Properties.durationMs)
+| top 5 by DurationMs desc
+| project TimeGenerated, File, DurationMs
+```
+Screenshot: `docs/evidence/kql-slowest.png` (pending real Azure evidence).
+
+**HTTP code distribution**
+```kusto
+AppRequests
+| summarize Requests=sum(ItemCount) by ResultCode
+| order by Requests desc
+```
+Screenshot: `docs/evidence/kql-http.png` (pending real Azure evidence).
+
+The scheduled alert counts `pipeline_failed` log rows over a 15-minute window. Threshold >0 notifies the team's email action group. The deliberately missing-file queue message causes real failures; do not simulate a fired-alert screenshot.
+
+## Security and cost boundaries
+
+- No committed passwords, storage keys, publish profiles or cloud connection strings. Runtime settings are configured by the owner; OIDC uses short-lived tokens.
+- The GitHub identity has Contributor only on this project group. Function identity has the specific storage/data roles. The owner performs RBAC once.
+- Anonymous `/api/recent` is intentional for this non-sensitive educational dataset. CORS is restricted to the dashboard origin, but is not authentication.
+- The public prediction API has bounded input, but no user authentication/rate limiting. Limit public exposure to the demonstration; an internet-facing production system needs ingress controls and abuse protection.
+- Budget alerts at 20/50/80% are notifications, not a hard cap. Review accumulated spend, including any consumption already using shared free grants. Respect the $25 project total even if the project spans two budget months.
+- Daily ingestion cap is a safeguard, not guaranteed maximum billing. Application Insights may stop ingesting when capped. Verify that only the explicitly created workspace exists.
+
+## Student subscription restrictions
+
+| Restriction | Implemented response | Observed in this project |
+|---|---|---|
+| Allowed-region policy | Preflight + single compatible region | Pending Azure inspection |
+| No Entra app-registration rights | User-assigned managed identity + federated credential | Pending deployment |
+| ACR Tasks unavailable | Build in GitHub, publish GHCR | CI execution supplies evidence |
+| Static Web Apps region restriction | Blob static website | Pending deployment |
+| One Container Apps environment | One shared environment | Pending deployment |
+| Cosmos capacity / existing Free Tier | Stop and assess another allowed region or explicit Table fallback | Pending deployment |
+| Contributor cannot assign roles | Owner bootstrap assigns roles once | Pending deployment |
+| Free private-repo approval limits | Public repo with production reviewer | Configured on GitHub |
+| Functions throttling/quotas | Retry once after a pause, then another allowed region; document failures | Not yet observed |
+
+## Submission
+
+1. This GitHub repository, including `model/`, `api/`, `functions/`, `web/`, `.github/workflows/`, `infra/`, `docs/`.
+2. This README, completed with actual region justification and screenshots.
+3. [One-page cost report](docs/cost-report.md): estimate, day-15 actual, explained gap, and deletion proof after defence.
+4. [Actual time log](docs/time-log.md), one row per session and totals per member.
+5. Real video <=5 minutes using [demo script](docs/demo-script.md).
+6. 10-minute defence + 5-minute Q&A using [defence notes](docs/defence-notes.md).
+
+After the defence: `python infra/manage.py cleanup`. It asks you to type the exact project resource-group name, deletes that group, prints `az group exists = false` and the group list. Save screenshots. Inspect any `DefaultResourceGroup-*` groups; delete only leftovers you can prove belong to this project, never another course. Do not run cleanup before the demo. Resources remaining 48 hours after defence incur the brief's penalty.
+
+## Sources
+
+- [UCI Iris / dataset and licence](https://archive.ics.uci.edu/dataset/53/iris)
+- [Azure Functions GitHub deployment](https://learn.microsoft.com/azure/azure-functions/functions-how-to-github-actions)
+- [Identity-based Functions connections](https://learn.microsoft.com/azure/azure-functions/manage-connections)
+- [Azure budget templates](https://learn.microsoft.com/azure/cost-management-billing/costs/quick-create-budget-template)
+- [Azure scheduled log alerts](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule)
+- [GHCR visibility and authentication](https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+- Supplied ECE Paris project brief, November 2026, sections 4 and 9–10.
+
+Chart.js 4.4.9 is vendored with its MIT licence. Project code is MIT; Iris data retains its own CC BY 4.0 terms. AI-assisted implementation: students must review, understand and accurately describe the work in their defence.

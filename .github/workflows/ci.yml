@@ -18,6 +18,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
+      - run: node --check web/app.js
       - run: python model/train.py
       - run: pytest -q --junitxml=test-results.xml
       - uses: actions/upload-artifact@v4

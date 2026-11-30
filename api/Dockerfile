@@ -5,6 +5,9 @@ COPY api/requirements.txt api/requirements.txt
 RUN pip wheel --no-cache-dir --wheel-dir /wheels -r api/requirements.txt
 
 FROM python:3.12-slim
+LABEL org.opencontainers.image.source="https://github.com/saisharan29/azure-iris-capstone"
+LABEL org.opencontainers.image.description="ECE Paris event-driven Iris inference API"
+LABEL org.opencontainers.image.licenses="MIT"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 WORKDIR /app
 COPY --from=builder /wheels /wheels

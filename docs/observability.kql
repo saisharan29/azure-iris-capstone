@@ -1,0 +1,29 @@
+// Run in the project's Log Analytics workspace, with the time picker covering the demo.
+// 1. Completed processing attempts per hour. Deduplicate IDs to count unique files.
+AppTraces
+| where Message == "inference_completed"
+| extend inferenceId = tostring(Properties.inferenceId)
+| summarize UniqueInferences=dcount(inferenceId) by bin(TimeGenerated, 1h)
+| render columnchart
+
+// 2. Five slowest files; latency comes from the API's model-only measurement.
+AppTraces
+| where Message == "inference_completed"
+| extend File=tostring(Properties.fileName), DurationMs=todouble(Properties.durationMs)
+| top 5 by DurationMs desc
+| project TimeGenerated, File, DurationMs
+
+// 3. HTTP response code distribution from API requests.
+AppRequests
+| summarize Requests=sum(ItemCount) by ResultCode
+| order by Requests desc
+
+// Alert verification (separate query).
+AppTraces
+| where Message == "pipeline_failed"
+| project TimeGenerated, Message, SeverityLevel
+
+// Custom metrics: API inference count and model latency.
+AppMetrics
+| where Name in ("inference_count", "model_latency_ms", "pipeline_completed", "pipeline_errors")
+| summarize MetricSum=sum(Sum), Samples=sum(Count) by Name, bin(TimeGenerated, 5m)

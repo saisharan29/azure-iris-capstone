@@ -46,5 +46,6 @@ async function refresh() {
       cell.colSpan=6; cell.textContent='Results unavailable. No predictions have been loaded.';
     } else $('updated').textContent = 'Showing last loaded results · connection lost';
   } finally {busy=false; $('refresh').disabled=false;}
+}
 $('refresh').addEventListener('click',refresh);
 refresh(); setInterval(refresh,30000);

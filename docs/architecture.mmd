@@ -1,0 +1,19 @@
+flowchart LR
+  U[JSON upload] --> B[Blob Storage input]
+  B --> E[Event Grid BlobCreated filter]
+  E --> D[Dispatcher Function]
+  D -->|invalid| R[rejected: original + reason]
+  D -->|valid: name + ETag| Q[Storage Queue]
+  Q --> W[Worker Function]
+  W -->|HTTPS POST /predict| A[FastAPI on Container Apps 0-2 replicas]
+  A --> M[Versioned Iris model]
+  W --> O[output: immutable result JSON]
+  W --> C[Cosmos DB Free Tier or Table Storage]
+  W -->|5 failures| P[inference-requests-poison]
+  C --> H[Recent HTTP Function]
+  H --> S[Blob static dashboard: refresh 30s]
+  A -. telemetry .-> I[Application Insights / Log Analytics]
+  W -. telemetry .-> I
+  I --> L[15-minute error alert + email]
+  G[GitHub Actions] -->|OIDC: managed identity| A
+  G -->|production approval| W
