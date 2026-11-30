@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+local.settings.json
+infra/config.json
+.azure/
+*.zip
+.local/
+web/config.js
+docs/evidence/private/

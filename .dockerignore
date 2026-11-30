@@ -1,0 +1,8 @@
+.git
+.venv
+.local
+__pycache__
+docs
+work
+infra/config.json
+**/local.settings.json

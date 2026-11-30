@@ -1,0 +1,10 @@
+{
+  "team": "iris-ece",
+  "subscription": "REPLACE_WITH_STUDENT_SUBSCRIPTION_ID",
+  "location": "REPLACE_WITH_ALLOWED_FLEX_REGION",
+  "suffix": "REPLACE_WITH_6_LOWERCASE_LETTERS_OR_DIGITS",
+  "repository": "saisharan29/azure-iris-capstone",
+  "email": "saisharan.kolluru@edu.ece.fr",
+  "metadata_backend": "cosmos",
+  "image_tag": "1.0.0"
+}
