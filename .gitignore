@@ -6,6 +6,7 @@ __pycache__/
 .env
 local.settings.json
 infra/config.json
+infra/github-vars.json
 .azure/
 *.zip
 .local/

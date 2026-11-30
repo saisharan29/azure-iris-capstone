@@ -21,6 +21,7 @@ def az(*args, json_output=True):
     if not AZ:
         raise SystemExit("Install Azure CLI and run az login first, or set AZ_COMMAND to its full path.")
     cmd = [AZ, *map(str, args)]
+    print("Azure step:", " ".join(map(str, args[:3])), flush=True)
     if json_output:
         cmd += ["-o", "json"]
     result = subprocess.run(cmd, check=True, capture_output=True, text=True, encoding="utf-8")
@@ -145,8 +146,10 @@ def bootstrap(c):
     account = az("account", "show")
     variables = {"AZURE_CLIENT_ID": managed["clientId"], "AZURE_TENANT_ID": account["tenantId"], "AZURE_SUBSCRIPTION_ID": account["id"],
                  "AZURE_RESOURCE_GROUP": n["rg"], "AZURE_CONTAINER_APP": n["api"], "AZURE_FUNCTION_APP": n["func"], "AZURE_STORAGE_ACCOUNT": n["st"]}
-    for key, value in variables.items():
-        subprocess.run(["gh", "variable", "set", key, "--body", value, "--repo", c["repository"]], check=True)
+    (ROOT / "infra/github-vars.json").write_text(json.dumps(variables, indent=2))
+    if not os.getenv("SKIP_GITHUB_CONFIG"):
+        for key, value in variables.items():
+            subprocess.run(["gh", "variable", "set", key, "--body", value, "--repo", c["repository"]], check=True)
     action = az("monitor", "action-group", "create", "-n", "pipeline-email", "-g", n["rg"], "--short-name", "iris-alert", "--action", "email", "team", c["email"])
     query = 'AppTraces | where Message == "pipeline_failed" | summarize ErrorRatePerMinute=count()/15.0'
     rest("put", f"https://management.azure.com{group['id']}/providers/Microsoft.Insights/scheduledQueryRules/pipeline-errors?api-version=2023-12-01",
