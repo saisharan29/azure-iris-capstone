@@ -6,7 +6,7 @@ Verified on 30 November 2026. These are engineering checks, not substitutes for 
 |---|---|---|
 | Model training | Accuracy 0.9333; macro-F1 0.9333 | Held-out 30 rows, seed 42 |
 | Naive baseline | Accuracy 0.3333; macro-F1 0.1667 | Same test rows |
-| Local automated suite | 24 tests passed | API, dispatcher, rejection, idempotence, retry config and recent endpoint |
+| Local automated suite | 25 tests passed | API, dispatcher, rejection, idempotence, retry config, recent endpoint and alert trace |
 | Ruff | Passed | Original Python sources |
 | JavaScript syntax | Passed | web/app.js |
 | Local dashboard | Three real model predictions displayed; refresh works | Loopback demo, not Azure |
@@ -17,7 +17,7 @@ Verified on 30 November 2026. These are engineering checks, not substitutes for 
 | Production approval | Required reviewer and main-only policy configured | GitHub environment, not yet deployed |
 | PDF layout | All five pages visually reviewed; cost draft is one page | Submission guide, cost report, defence notes |
 
-The initial image publication failed until OCI source metadata linked it to this repository. A dashboard script syntax error was repaired and the syntax check added to CI. The expanded tests caught a missing field in the test event fixture, which was corrected before the 24-test pass.
+The initial image publication failed until OCI source metadata linked it to this repository. A dashboard script syntax error was repaired and the syntax check added to CI. The expanded tests caught a missing field in the test event fixture, which was corrected before the full suite passed. A separate plain error trace ensures the alert can query AppTraces even when exception details are exported to AppExceptions.
 
 ## Not yet verified
 

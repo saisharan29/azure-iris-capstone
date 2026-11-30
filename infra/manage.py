@@ -71,6 +71,11 @@ def budget(c, rgid):
 def bootstrap(c):
     n = names(c)
     az("account", "set", "--subscription", c["subscription"], json_output=False)
+    subscription = az("rest", "--method", "get", "--url",
+                      f"https://management.azure.com/subscriptions/{c['subscription']}?api-version=2022-12-01")
+    quota = subscription.get("subscriptionPolicies", {}).get("quotaId", "")
+    if "student" not in quota.lower():
+        raise SystemExit("Provisioning stopped: selected subscription is not identified as a student offer. Verify the account; do not upgrade it.")
     az("extension", "add", "--name", "application-insights", "--upgrade")
     for provider in ("Microsoft.Web", "Microsoft.App", "Microsoft.EventGrid", "Microsoft.DocumentDB",
                      "Microsoft.OperationalInsights", "Microsoft.Insights", "Microsoft.ManagedIdentity", "Microsoft.Storage"):

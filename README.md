@@ -144,7 +144,7 @@ AppRequests
 ```
 Screenshot: `docs/evidence/kql-http.png` (pending real Azure evidence).
 
-The scheduled alert counts `pipeline_failed` log rows over a 15-minute window. Threshold >0 notifies the team's email action group. The deliberately missing-file queue message causes real failures; do not simulate a fired-alert screenshot.
+The scheduled alert computes `pipeline_failed` events per minute over a 15-minute window. An error rate >0 notifies the team's email action group. A separate plain error trace is emitted because exception details can be exported to AppExceptions instead of AppTraces. The deliberately missing-file queue message causes real failures; do not simulate a fired-alert screenshot.
 
 ## Security and cost boundaries
 
@@ -168,6 +168,7 @@ The scheduled alert counts `pipeline_failed` log rows over a 15-minute window. T
 | Contributor cannot assign roles | Owner bootstrap assigns roles once | Pending deployment |
 | Free private-repo approval limits | Public repo with production reviewer | Configured on GitHub |
 | Functions throttling/quotas | Retry once after a pause, then another allowed region; document failures | Not yet observed |
+| School Conditional Access blocks device-code sign-in | Try the standard Windows WAM flow; if still denied, ask school IT for the approved access method | Device-code flow denied with 53003; interactive sign-in pending |
 
 ## Submission
 
