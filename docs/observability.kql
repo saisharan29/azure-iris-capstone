@@ -3,6 +3,7 @@
 AppTraces
 | where Message == "inference_completed"
 | extend inferenceId = tostring(Properties.inferenceId)
+| where isnotempty(inferenceId)
 | summarize UniqueInferences=dcount(inferenceId) by bin(TimeGenerated, 1h)
 | render columnchart
 
@@ -15,6 +16,7 @@ AppTraces
 
 // 3. HTTP response code distribution from API requests.
 AppRequests
+| where toint(ResultCode) between (100 .. 599)
 | summarize Requests=sum(ItemCount) by ResultCode
 | order by Requests desc
 

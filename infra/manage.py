@@ -24,7 +24,7 @@ def az(*args, json_output=True):
     print("Azure step:", " ".join(map(str, args[:3])), flush=True)
     if json_output:
         cmd += ["-o", "json"]
-    result = subprocess.run(cmd, check=True, capture_output=True, text=True, encoding="utf-8")
+    result = subprocess.run(cmd, check=True, capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL)
     return json.loads(result.stdout) if json_output and result.stdout.strip() else result.stdout.strip()
 
 
@@ -85,6 +85,7 @@ def bootstrap(c):
         app = az("containerapp", "show", "-n", n["api"], "-g", n["rg"])
     else:
         az("extension", "add", "--name", "application-insights", "--upgrade")
+        az("extension", "add", "--name", "log-analytics")
         for provider in ("Microsoft.Web", "Microsoft.App", "Microsoft.EventGrid", "Microsoft.DocumentDB",
                          "Microsoft.OperationalInsights", "Microsoft.Insights", "Microsoft.ManagedIdentity", "Microsoft.Storage"):
             az("provider", "register", "--namespace", provider)

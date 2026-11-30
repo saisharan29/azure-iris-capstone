@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/saisharan29/azure-iris-capstone/actions/workflows/ci.yml/badge.svg)](https://github.com/saisharan29/azure-iris-capstone/actions/workflows/ci.yml)
 
-ECE Paris Â· Distributed Systems and AI Â· Capstone 2026â€“2027.
+ECE Paris Ã‚Â· Distributed Systems and AI Ã‚Â· Capstone 2026Ã¢â‚¬â€œ2027.
 
 **Team:** Ashwini Pillanna, Ayushi, Sai sharan Kolluru.
 
@@ -30,7 +30,7 @@ flowchart LR
   I --> L[Error alert / email]
 ```
 
-The three Functions share one Python 3.12 Flex Consumption app with 512 MB instances. Container Apps uses 0.25 vCPU, 0.5 GiB and 0â€“2 replicas. One explicitly provisioned Log Analytics workspace has a 0.2 GB/day cap. Blob storage is Standard LRS with versioning enabled. Cosmos has Free Tier and a database with 400 shared RU/s; Table Storage is an explicit fallback if capacity or existing Free Tier use prevents Cosmos.
+The three Functions share one Python 3.12 Flex Consumption app with 512 MB instances. Container Apps uses 0.25 vCPU, 0.5 GiB and 0Ã¢â‚¬â€œ2 replicas. One explicitly provisioned Log Analytics workspace has a 0.2 GB/day cap. Blob storage is Standard LRS with versioning enabled. Cosmos has Free Tier and a database with 400 shared RU/s; Table Storage is an explicit fallback if capacity or existing Free Tier use prevents Cosmos.
 
 ## Dataset and model
 
@@ -78,9 +78,9 @@ Endpoints: `/health` includes load time; `/version` includes API/model/commit; `
 ## Deploy step by step
 
 1. Use the existing **Azure for Students** subscription, owned by the integration member. Do not upgrade to Pay-As-You-Go or add a new paid subscription. Install [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) and GitHub CLI. Run `az login` and `gh auth login`; never put credentials in configuration files.
-2. `az account list -o table` and select the student subscription. Copy `infra/config.example.json` to ignored `infra/config.json`. Fill subscription ID, a globally unique 6â€“10 character lowercase suffix, and an allowed region. Team label defaults to `iris-ece`. Alert email is prefilled from the team owner's instruction.
+2. `az account list -o table` and select the student subscription. Copy `infra/config.example.json` to ignored `infra/config.json`. Fill subscription ID, a globally unique 6Ã¢â‚¬â€œ10 character lowercase suffix, and an allowed region. Team label defaults to `iris-ece`. Alert email is prefilled from the team owner's instruction.
 3. Run `python infra/manage.py preflight`. Inspect `az policy assignment list --disable-scope-strict-match` and `az functionapp list-flexconsumption-locations`. The region must be allowed by the subscription and offer Flex and Container Apps. Record the actual choice and justification below. Register providers if preflight indicates they are absent.
-4. Ensure GitHub CI is green and the versioned GHCR image exists. **A public repository does not automatically make its GHCR package public.** In your GitHub profile â†’ Packages â†’ `azure-iris-capstone/api` â†’ Package settings, set package visibility to public. Verify anonymous pull before Azure creation. Do not substitute a long-lived Azure password.
+4. Ensure GitHub CI is green and the versioned GHCR image exists. **A public repository does not automatically make its GHCR package public.** In your GitHub profile Ã¢â€ â€™ Packages Ã¢â€ â€™ `azure-iris-capstone/api` Ã¢â€ â€™ Package settings, set package visibility to public. Verify anonymous pull before Azure creation. Do not substitute a long-lived Azure password.
 5. Configure GitHub environment `production` with a required reviewer and only branch `main`. The project owner can review the deployment; a teammate reviewer gives stronger separation. The provided workflow already references this environment.
 6. Run `python infra/manage.py bootstrap` as subscription owner. This provisions the $25 budget first, then Cosmos (to test region capacity), storage, capped monitoring, Container Apps, Functions, managed identities, owner-applied roles and the error alert. The three OIDC identifiers are stored as GitHub **secrets**; resource names use repository variables. No Azure password or key is stored in GitHub. The command stops on any failed operation; inspect and resolve the error rather than repeatedly provisioning new resources.
 7. In GitHub Actions run **Deploy** on main and approve the production environment. CI must have succeeded for that exact commit. The deploy job updates the immutable SHA-tagged image, remotely builds the Functions package, and uploads the dashboard. Contributor is scoped to the project group; it cannot assign roles. Dashboard upload uses a temporary in-memory account key retrieved with that role, masked in logs; no key is stored in GitHub or the repository. Functions use managed identity for blob/queue/database access.
@@ -125,6 +125,7 @@ Use the Log Analytics workspace tables below, not the differently named Applicat
 AppTraces
 | where Message == "inference_completed"
 | extend inferenceId = tostring(Properties.inferenceId)
+| where isnotempty(inferenceId)
 | summarize UniqueInferences=dcount(inferenceId) by bin(TimeGenerated, 1h)
 | render columnchart
 ```
@@ -143,6 +144,7 @@ Screenshot: `docs/screenshots/kql-slowest.png` (pending real Azure evidence).
 **HTTP code distribution**
 ```kusto
 AppRequests
+| where toint(ResultCode) between (100 .. 599)
 | summarize Requests=sum(ItemCount) by ResultCode
 | order by Requests desc
 ```
@@ -195,6 +197,6 @@ After the defence: `python infra/manage.py cleanup`. It asks you to type the exa
 - [Azure budget templates](https://learn.microsoft.com/azure/cost-management-billing/costs/quick-create-budget-template)
 - [Azure scheduled log alerts](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule)
 - [GHCR visibility and authentication](https://docs.github.com/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
-- Supplied ECE Paris project brief, November 2026, sections 4 and 9â€“10.
+- Supplied ECE Paris project brief, November 2026, sections 4 and 9Ã¢â‚¬â€œ10.
 
 Chart.js 4.4.9 is vendored with its MIT licence. Project code is MIT; Iris data retains its own CC BY 4.0 terms. AI-assisted implementation: students must review, understand and accurately describe the work in their defence.

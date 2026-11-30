@@ -39,9 +39,9 @@ def main():
     else:
         workspace = az('monitor', 'log-analytics', 'workspace', 'show', '-g', n['rg'], '-n', n['law'])
         queries = {
-            'inferences': 'AppTraces | where Message == "inference_completed" | extend inferenceId=tostring(Properties.inferenceId) | summarize UniqueInferences=dcount(inferenceId) by bin(TimeGenerated, 1h)',
+            'inferences': 'AppTraces | where Message == "inference_completed" | extend inferenceId=tostring(Properties.inferenceId) | where isnotempty(inferenceId) | summarize UniqueInferences=dcount(inferenceId) by bin(TimeGenerated, 1h)',
             'slowest': 'AppTraces | where Message == "inference_completed" | extend File=tostring(Properties.fileName), DurationMs=todouble(Properties.durationMs) | top 5 by DurationMs desc | project TimeGenerated, File, DurationMs',
-            'http': 'AppRequests | summarize Requests=sum(ItemCount) by ResultCode | order by Requests desc',
+            'http': 'AppRequests | where toint(ResultCode) between (100 .. 599) | summarize Requests=sum(ItemCount) by ResultCode | order by Requests desc',
             'metrics': 'AppMetrics | summarize Samples=count() by Name',
         }
         for name, query in queries.items():
