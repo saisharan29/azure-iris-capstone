@@ -77,40 +77,47 @@ def bootstrap(c):
     quota = subscription.get("subscriptionPolicies", {}).get("quotaId", "")
     if "student" not in quota.lower():
         raise SystemExit("Provisioning stopped: selected subscription is not identified as a student offer. Verify the account; do not upgrade it.")
-    az("extension", "add", "--name", "application-insights", "--upgrade")
-    for provider in ("Microsoft.Web", "Microsoft.App", "Microsoft.EventGrid", "Microsoft.DocumentDB",
-                     "Microsoft.OperationalInsights", "Microsoft.Insights", "Microsoft.ManagedIdentity", "Microsoft.Storage"):
-        az("provider", "register", "--namespace", provider)
-    group = az("group", "create", "-n", n["rg"], "-l", c["location"], "--tags", "projet=dscc", "equipe=" + c["team"])
-    budget(c, group["id"])  # Fail closed: create the budget before billable services.
     backend = c.get("metadata_backend", "cosmos")
-    if backend == "cosmos":
-        print("Creating Cosmos Free Tier first to validate capacity; failure stops provisioning.")
-        az("cosmosdb", "create", "-n", n["cos"], "-g", n["rg"], "--enable-free-tier", "true",
-           "--locations", f"regionName={c['location']}", "failoverPriority=0", "isZoneRedundant=False")
-        az("cosmosdb", "sql", "database", "create", "-a", n["cos"], "-g", n["rg"], "-n", "pipeline", "--throughput", "400")
-        az("cosmosdb", "sql", "container", "create", "-a", n["cos"], "-g", n["rg"], "-d", "pipeline", "-n", "inferences", "--partition-key-path", "/fileName")
-    az("storage", "account", "create", "-n", n["st"], "-g", n["rg"], "-l", c["location"], "--sku", "Standard_LRS",
-       "--kind", "StorageV2", "--min-tls-version", "TLS1_2", "--allow-blob-public-access", "false")
-    az("storage", "account", "blob-service-properties", "update", "--account-name", n["st"], "-g", n["rg"], "--enable-versioning", "true")
-    # CLI key discovery uses the owner's existing rights; keys are never committed or printed.
-    for container in ("input", "output", "rejected", "models"):
-        az("storage", "container", "create", "--account-name", n["st"], "-n", container)
-    for queue in ("inference-requests", "inference-requests-poison"):
-        az("storage", "queue", "create", "--account-name", n["st"], "-n", queue)
-    if backend == "table":
-        az("storage", "table", "create", "--account-name", n["st"], "--name", "inferences")
-    az("storage", "blob", "service-properties", "update", "--account-name", n["st"], "--static-website", "--index-document", "index.html")
-    workspace = az("monitor", "log-analytics", "workspace", "create", "-g", n["rg"], "-n", n["law"], "-l", c["location"], "--quota", "0.2")
-    insights = az("monitor", "app-insights", "component", "create", "-g", n["rg"], "--app", n["ai"], "-l", c["location"], "--workspace", workspace["id"])
-    keys = az("monitor", "log-analytics", "workspace", "get-shared-keys", "-g", n["rg"], "-n", n["law"])
-    az("containerapp", "env", "create", "-n", n["env"], "-g", n["rg"], "-l", c["location"],
-       "--logs-workspace-id", workspace["customerId"], "--logs-workspace-key", keys["primarySharedKey"])
-    app = az("containerapp", "create", "-n", n["api"], "-g", n["rg"], "--environment", n["env"],
-             "--image", f"ghcr.io/{c['repository'].lower()}/api:{c.get('image_tag', '1.0.0')}", "--target-port", "8000",
-             "--ingress", "external", "--cpu", "0.25", "--memory", "0.5Gi", "--min-replicas", "0", "--max-replicas", "2",
-             "--env-vars", "APPLICATIONINSIGHTS_CONNECTION_STRING=" + insights["connectionString"], "OTEL_SERVICE_NAME=iris-api")
-    template = app["properties"]["template"]
+    if os.getenv("RESUME_AFTER_API"):
+        group = az("group", "show", "-n", n["rg"])
+        workspace = az("monitor", "log-analytics", "workspace", "show", "-g", n["rg"], "-n", n["law"])
+        insights = az("monitor", "app-insights", "component", "show", "-g", n["rg"], "--app", n["ai"])
+        app = az("containerapp", "show", "-n", n["api"], "-g", n["rg"])
+    else:
+        az("extension", "add", "--name", "application-insights", "--upgrade")
+        for provider in ("Microsoft.Web", "Microsoft.App", "Microsoft.EventGrid", "Microsoft.DocumentDB",
+                         "Microsoft.OperationalInsights", "Microsoft.Insights", "Microsoft.ManagedIdentity", "Microsoft.Storage"):
+            az("provider", "register", "--namespace", provider)
+        group = az("group", "create", "-n", n["rg"], "-l", c["location"], "--tags", "projet=dscc", "equipe=" + c["team"])
+        budget(c, group["id"])  # Fail closed: create the budget before billable services.
+        backend = c.get("metadata_backend", "cosmos")
+        if backend == "cosmos":
+            print("Creating Cosmos Free Tier first to validate capacity; failure stops provisioning.")
+            az("cosmosdb", "create", "-n", n["cos"], "-g", n["rg"], "--enable-free-tier", "true",
+               "--locations", f"regionName={c['location']}", "failoverPriority=0", "isZoneRedundant=False")
+            az("cosmosdb", "sql", "database", "create", "-a", n["cos"], "-g", n["rg"], "-n", "pipeline", "--throughput", "400")
+            az("cosmosdb", "sql", "container", "create", "-a", n["cos"], "-g", n["rg"], "-d", "pipeline", "-n", "inferences", "--partition-key-path", "/fileName")
+        az("storage", "account", "create", "-n", n["st"], "-g", n["rg"], "-l", c["location"], "--sku", "Standard_LRS",
+           "--kind", "StorageV2", "--min-tls-version", "TLS1_2", "--allow-blob-public-access", "false")
+        az("storage", "account", "blob-service-properties", "update", "--account-name", n["st"], "-g", n["rg"], "--enable-versioning", "true")
+        # CLI key discovery uses the owner's existing rights; keys are never committed or printed.
+        for container in ("input", "output", "rejected", "models"):
+            az("storage", "container", "create", "--account-name", n["st"], "-n", container)
+        for queue in ("inference-requests", "inference-requests-poison"):
+            az("storage", "queue", "create", "--account-name", n["st"], "-n", queue)
+        if backend == "table":
+            az("storage", "table", "create", "--account-name", n["st"], "--name", "inferences")
+        az("storage", "blob", "service-properties", "update", "--account-name", n["st"], "--static-website", "--index-document", "index.html")
+        workspace = az("monitor", "log-analytics", "workspace", "create", "-g", n["rg"], "-n", n["law"], "-l", c["location"], "--quota", "0.2")
+        insights = az("monitor", "app-insights", "component", "create", "-g", n["rg"], "--app", n["ai"], "-l", c["location"], "--workspace", workspace["id"])
+        keys = az("monitor", "log-analytics", "workspace", "get-shared-keys", "-g", n["rg"], "-n", n["law"])
+        az("containerapp", "env", "create", "-n", n["env"], "-g", n["rg"], "-l", c["location"],
+           "--logs-workspace-id", workspace["customerId"], "--logs-workspace-key", keys["primarySharedKey"])
+        app = az("containerapp", "create", "-n", n["api"], "-g", n["rg"], "--environment", n["env"],
+                 "--image", f"ghcr.io/{c['repository'].lower()}/api:{c.get('image_tag', '1.0.0')}", "--target-port", "8000",
+                 "--ingress", "external", "--cpu", "0.25", "--memory", "0.5Gi", "--min-replicas", "0", "--max-replicas", "2",
+                 "--env-vars", "APPLICATIONINSIGHTS_CONNECTION_STRING=" + insights["connectionString"], "OTEL_SERVICE_NAME=iris-api")
+    template = {"containers": app["properties"]["template"]["containers"]}
     template["containers"][0]["probes"] = [
         {"type": kind, "httpGet": {"path": "/health", "port": 8000, "scheme": "HTTP"},
          "initialDelaySeconds": 10, "periodSeconds": 10, "timeoutSeconds": 5, "failureThreshold": 6}
