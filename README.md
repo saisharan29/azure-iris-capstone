@@ -15,7 +15,7 @@ We built a pipeline that predicts an Iris species from four measurements in a JS
 - [Recent results](https://func-iris-84e566a3.azurewebsites.net/api/recent)
 - [Every requirement and its status](docs/submission-checklist.md)
 
-The video, defence, confirmed student time entries, D15 cost reading and post-defence deletion still require the team. We have left those items open rather than inventing evidence.
+We prepared a 4:50 edited video draft and a version without captions. The team has chosen to replace that draft with a real screen recording and add its own narration afterwards; that recording is postponed. The defence, confirmed student time entries, D15 cost reading and post-defence deletion remain open. See the [current handover](docs/handover.md) and [spoken demo guide](docs/demo-spoken-script.txt).
 
 ![Live Azure dashboard with five results](docs/screenshots/dashboard-results.jpg)
 

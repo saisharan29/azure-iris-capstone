@@ -2,6 +2,10 @@
 
 Record the actual Azure system. A local demo is useful for rehearsal but does not prove Azure deployment.
 
+Current status: a 4:50 edited draft and a no-caption alternate have been prepared and delivered separately. The team requested a new real screen recording, with narration added afterwards, and postponed it. Use [the revised spoken guide](demo-spoken-script.txt) for that recording. The video itself stays outside Git.
+
+The brief explicitly requires a demonstration video; it does not explicitly require narration or every member's voice in D5. Narration is the team's chosen presentation format. Each member presenting is explicitly required for D6.
+
 | Time | Show | Explain |
 |---|---|---|
 | 0:00-0:30 | Architecture and team | One input file causes an event, queue message, inference and dashboard update. |

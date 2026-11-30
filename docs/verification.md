@@ -9,7 +9,7 @@ We checked the system on 30 November 2026 in Azure for Students, Spain Central. 
 | Automated tests | 25 passed; Ruff and JavaScript syntax checks passed | CI workflow; local Python 3.11 and CI Python 3.12 |
 | Container | Initial CI image 219,537,546 bytes; non-root UID 10001; health/predict smoke checks passed | GitHub CI |
 | Image publishing | Version and SHA tags; anonymous GHCR pull verified | Public GHCR package |
-| Approved OIDC deployment | Successful run 46496428120; /version matched commit 6dfa961d84aa9daadf828d88ffdd4b1b5697bf67 | github-deploy.jpg and Actions logs |
+| Approved OIDC deployment | Successful repeat run 46509640394; Verify version passed for commit 50ebb00ce0218a43300f7b0c243e59e83c7f12ff | [Actions run](https://github.com/saisharan29/azure-iris-capstone/actions/runs/46509640394); github-deploy.jpg preserves the earlier run |
 | Cosmos | Free Tier enabled, 400 shared RU/s, /fileName | foundation.json |
 | Function runtime | Python 3.12 Flex, 512 MB; dispatcher, worker, recent | runtime.json; functions-runtime.png |
 | Valid upload | Output and Cosmos-backed recent endpoint reached in 18.68 seconds | cloud-verification.json; valid-result.png |
@@ -23,7 +23,11 @@ We checked the system on 30 November 2026 in Azure for Students, Spain Central. 
 | Log cap | 0.2 GB/day on the explicit project workspace | log-cap.png |
 | Budget | EUR22 with actual-cost thresholds 20/50/80%; initial currentSpend EUR0 | budget.png; not a final cost reading |
 
-Our first complete timing test used commit bcf5ce9, before the dashboard hostname correction. The later successful deployment used 6dfa961. Screenshots preserve the runs that produced the evidence; subsequent documentation commits do not change those historical results. The latest exact-commit build/deployment is visible in Actions.
+Our first complete timing test used commit bcf5ce9, before the dashboard hostname correction. A later successful deployment used 6dfa961, and repeat deployment 46509640394 used 50ebb00. Screenshots preserve the runs that produced the evidence; subsequent documentation commits do not change those historical results. The latest exact-commit build/deployment is visible in Actions.
+
+During preparation of the edited video, video-demo-20261130-2149.json appeared automatically as the sixth dashboard row. Its output JSON showed setosa, confidence 0.9808127381969142, model 1.0.0 and durationMs 4.408798000000047. The separate video-invalid-20261130-2150.json upload was rejected for a negative first feature. These later captures are included in the delivered video drafts; they are not replacements for the earlier 18.68-second timing measurement.
+
+Both delivered drafts are 290-second H.264 MP4 files at 1920x1080 and 24 fps. One has captions; the requested alternate has no added captions, titles or audio. A full decode check passed. The drafts combine real captures and a timed dashboard excerpt, rather than a continuous screen recording. The team requested a new recording with its own narration afterwards, and postponed that recording.
 
 ## Problems we fixed
 
@@ -33,7 +37,7 @@ Owner access did not automatically grant Blob data access through `--auth-mode l
 
 ## Evidence still required from the team
 
-- Record the actual five-minute video and present the defence.
+- Replace the edited draft with the team's requested final screen recording, add real narration, and present the defence.
 - Confirm real student work durations and teammates' actual sessions.
 - Read D15 Cost Analysis filtered on projet=dscc, then explain the gap in the same currency.
 - After the defence, delete the project group and capture group absence and the remaining group list.

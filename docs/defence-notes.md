@@ -13,7 +13,7 @@
 ## Questions to rehearse
 
 - Why use a queue? It decouples event receipt from inference and supplies durable retry/back-pressure.
-- What if the API times out? Raise the error; the host retries five times before the poison queue.
+- What if the API times out? Raise the error; with maxDequeueCount=5, the message moves to the poison queue after five failed processing attempts.
 - What if database storage fails? Keep the committed output; the next attempt reuses it and repairs metadata.
 - What if the blob is overwritten? The ETag condition prevents predicting changed bytes as the original event. That event retries and may poison; the new version has its own event and ID.
 - Is this exactly-once? No. Result persistence is idempotent; inference can execute twice during races.

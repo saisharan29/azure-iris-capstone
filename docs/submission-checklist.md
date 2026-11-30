@@ -35,7 +35,7 @@ Checked on 30 November 2026 against sections 4.1–4.7 and 9 of the supplied PDF
 | Idempotent worker, reused HTTP client, timeout, output + metadata | Done | 25 passing tests; cloud-verification.json confirms output and recent Cosmos record |
 | Five retries then inference-requests-poison | Done | poison-five-attempts.png (5 failures), poison.png (message in poison queue) |
 | No repository credentials; identity-based connections | Done | Secret review; successful identity-based Function access to storage and Cosmos |
-| Valid result <1 minute, invalid and poison shown in video | Not done | Live valid result in 18.68 s, rejection and poison verified; the required video is not yet recorded |
+| Valid result <1 minute, invalid and poison shown in video | Not done | Cloud checks passed and a 4:50 edited draft exists; the team's requested final screen recording and narration are postponed |
 
 ## 4.4 Persistence and dashboard
 
@@ -61,11 +61,11 @@ Checked on 30 November 2026 against sections 4.1–4.7 and 9 of the supplied PDF
 | Requirement | Status | Evidence |
 |---|---|---|
 | Push/PR CI lint, pytest, build and GHCR publish | Done | Green GitHub Actions CI |
-| OIDC managed identity with Contributor only on group | Done | controls.json lists only project-group Contributor; run 46496428120 used OIDC |
+| OIDC managed identity with Contributor only on group | Done | controls.json lists only project-group Contributor; approved OIDC deploy run 46509640394 succeeded |
 | GitHub secrets limited to three OIDC identifiers | Done | github-controls.json contains only AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID |
 | Public repo, production environment, required reviewer | Done | GitHub environment configured, main only |
 | Owner assigns Function data roles | Done | Owner-applied data roles; live Function storage and Cosmos operations succeeded |
-| Main commit updates production /version | Done | Run 46496428120 verified /version commit 6dfa961d84aa9daadf828d88ffdd4b1b5697bf67 |
+| Main commit updates production /version | Done | Run 46509640394 deployed commit 50ebb00ce0218a43300f7b0c243e59e83c7f12ff and its Verify version step passed |
 
 ## 4.7 Costs and cleanup
 
@@ -85,7 +85,7 @@ Checked on 30 November 2026 against sections 4.1–4.7 and 9 of the supplied PDF
 | D2 README | Done | Architecture, live URLs, deployment steps, metrics, messages, KQL screenshots and observed restrictions |
 | D3 one-page cost report | Not done | D15 actual, explained gap, deletion proof |
 | D4 time log | Not done | Confirm actual durations and teammates’ sessions |
-| D5 <=5 minute video | Not done | User recording; docs/demo-script.md prepared |
+| D5 <=5 minute video | Not done | Two 4:50 edited drafts prepared, including no captions; final live recording and real narration postponed. docs/demo-spoken-script.txt is ready |
 | D6 defence 10+5 minutes | Not done | Team rehearsal/presentation; docs/defence-notes.md prepared |
 
 D1 and D2 are prepared. D3 and D4 have honest drafts, but cannot be submitted as final until the missing entries and evidence are added. Email action configuration and a fired alert are verified; inbox delivery has not been independently checked. Future-day costs and post-defence deletion cannot be completed ahead of those dates.

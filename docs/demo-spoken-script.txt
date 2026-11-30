@@ -1,0 +1,82 @@
+IRIS CAPSTONE — SPOKEN DEMO GUIDE
+Target: 4 minutes 50 seconds. No on-screen captions required.
+
+Use this as a guide, then explain it in your own words. These speaking roles are suggestions, not claims about who implemented each component. If one person records the video, that person can present all sections; the three members should still prepare their own parts for the defence.
+
+0:00–0:20 | Sai sharan | README architecture
+
+Hi, we're Ashwini, Ayushi and Sai sharan. Our project predicts an Iris species from a file uploaded to Azure. The file goes through Event Grid, a dispatcher, a queue and a worker. The worker calls our model, stores the result, and the dashboard displays it.
+
+0:20–1:10 | Ashwini | Metrics table, live API /docs and /version
+
+We chose Iris because it is small and runs easily on a CPU. That gave us more time to work on the distributed pipeline.
+
+We trained logistic regression using a stratified split: 120 rows for training and 30 for testing, with seed 42. We fitted the scaler only on the training data. Accuracy and macro-F1 were both about 0.93. Our majority-class baseline scored about 0.33 and 0.17. The test set is small, so we treat these as demonstration results.
+
+The saved model is version 1.0.0. FastAPI exposes health, version, predict and metrics. This version response comes from the deployed Container App.
+
+1:10–1:45 | Sai sharan | GitHub Actions CI and an actual deployment
+
+CI runs the lint checks and 25 tests, then builds our container and publishes it to GHCR. We chose GHCR so we didn't need an Azure registry.
+
+Production deployment requires approval. GitHub then signs in through OIDC using a managed identity. We store only the client, tenant and subscription identifiers as GitHub secrets. The identity has Contributor access to our project resource group, and the owner sets up the runtime data roles.
+
+1:45–3:20 | Ayushi | Valid upload, dashboard, rejected container and poison queue
+
+Now we'll upload a new valid file to input/. Its name is unique, so we can identify the new result.
+
+Event Grid triggers the dispatcher, which checks the file extension, size and measurements. A valid file becomes a message in inference-requests. The worker calls our FastAPI model, saves the full result in output/, and writes the metadata to Cosmos DB. Cosmos Free Tier worked in our region, so we didn't need the Table Storage fallback.
+
+We wait for the 30-second dashboard refresh.
+
+[Pause. Say the next sentence only when the new row actually appears.]
+
+Here is the new row, with the same file name. It appeared without us clicking refresh. We can also open its stored output JSON.
+
+Now we upload the invalid sample. It has a negative measurement. In rejected/, the dispatcher has saved a copy and a reason file explaining the validation error.
+
+This poison-queue message is from our earlier missing-file test. There were five failed worker attempts before the message moved to the poison queue. Our result ID uses a hash of the blob name and ETag. Retries reuse a saved output and repair the database record if needed. Processing is still at least once; we don't claim exactly-once execution.
+
+3:20–4:15 | Sai sharan | Application Insights, KQL and Azure alert page
+
+We send telemetry to Application Insights. Our two model metrics are inference count and model latency.
+
+These three queries show unique inferences per hour, the five slowest files, and requests grouped by HTTP code. We count unique result IDs so retries don't inflate the inference total.
+
+We deliberately caused the missing-file failures earlier. The pipeline-errors alert fired, and the email action was not suppressed.
+
+[If the alert email is found, open that specific email and describe it. Otherwise say: "We verified the alert in Azure, but we have not independently confirmed delivery to the inbox."]
+
+We used Spain Central after checking our subscription's allowed regions and service availability. Local CLI sign-in was blocked by the school's policy, so we used authenticated portal Cloud Shell. We also corrected an OIDC subject mismatch.
+
+4:15–4:50 | Sai sharan | Budget, replicas and closing
+
+All project resources are in rg-projet-iris-ece, with the project and team tags. Our subscription bills in euros, so we configured a EUR22 budget with alerts at 20, 50 and 80 percent. The project limit remains 25 US dollars; alerts don't stop spending.
+
+Log Analytics has a 0.2 GB daily cap. The API can scale to zero, which reduces idle compute usage, but other services can still cost money.
+
+We'll record the final cost and delete the resource group after the defence. The repository contains our code, deployment steps and real test evidence. Thanks for watching.
+
+BEFORE RECORDING
+
+1. Prepare only project pages in one browser window. Keep private tabs, notifications and unrelated audio out of the recording.
+2. Warm the API once before the live upload. Leave the dashboard open. Do not promise a fixed cold-start duration.
+3. Use a unique valid-file name. Show the real row count before uploading; it is no longer five after the earlier demos.
+4. Start the new deployment shortly before its scene, retain the production approval gate, and show its real status. Do not describe a completed run as currently deploying.
+5. Open the storage input/rejected/output containers, the poison queue, Application Insights and the project's alert page ahead of time. Keep secret-bearing settings closed.
+6. The fired alert and poison message are earlier test evidence. Say this aloud, because this version has no captions to explain it.
+7. Record one HTTP-code query scene. The prepared edit already contained one such scene, so there is no duplicate to remove from that version.
+8. Rehearse once. Shorten explanations if necessary; never speed up the live wait while claiming it is real time.
+9. Check the exported MP4 actually contains your voice and stays under five minutes. Review the first and last seconds for accidental private content.
+
+PROJECT LINKS
+
+Repository: https://github.com/saisharan29/azure-iris-capstone
+Actions: https://github.com/saisharan29/azure-iris-capstone/actions
+Dashboard: https://stiris84e566a3.z43.web.core.windows.net/
+API docs: https://api-iris-84e566a3.purplemeadow-c69e1809.spaincentral.azurecontainerapps.io/docs
+API version: https://api-iris-84e566a3.purplemeadow-c69e1809.spaincentral.azurecontainerapps.io/version
+
+RECORDING STATUS
+
+The existing MP4 is an edited sequence of genuine captures, including a timed dashboard excerpt. It is not a continuous screen recording. A new narrated recording has not yet been made. Automatic approval review prevented the assistant from opening Game Bar, so the user must start and stop the recorder manually. Once the recording and real narration are available, they can be trimmed and combined without adding captions.
