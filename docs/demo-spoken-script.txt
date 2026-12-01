@@ -3,11 +3,11 @@ Target: 4 minutes 50 seconds. No on-screen captions required.
 
 Use this as a guide, then explain it in your own words. These speaking roles are suggestions, not claims about who implemented each component. If one person records the video, that person can present all sections; the three members should still prepare their own parts for the defence.
 
-0:00–0:20 | Sai sharan | README architecture
+0:00–0:20 | Sai sharan Kolluru | README architecture
 
-Hi, we're Ashwini, Ayushi and Sai sharan. Our project predicts an Iris species from a file uploaded to Azure. The file goes through Event Grid, a dispatcher, a queue and a worker. The worker calls our model, stores the result, and the dashboard displays it.
+Hi, we're Ashwini Pillanna, Patel Ayushiben Vijaybhai and Sai sharan Kolluru. Our project predicts an Iris species from a file uploaded to Azure. The file goes through Event Grid, a dispatcher, a queue and a worker. The worker calls our model, stores the result, and the dashboard displays it.
 
-0:20–1:10 | Ashwini | Metrics table, live API /docs and /version
+0:20–1:10 | Ashwini Pillanna | Metrics table, live API /docs and /version
 
 We chose Iris because it is small and runs easily on a CPU. That gave us more time to work on the distributed pipeline.
 
@@ -15,13 +15,13 @@ We trained logistic regression using a stratified split: 120 rows for training a
 
 The saved model is version 1.0.0. FastAPI exposes health, version, predict and metrics. This version response comes from the deployed Container App.
 
-1:10–1:45 | Sai sharan | GitHub Actions CI and an actual deployment
+1:10–1:45 | Sai sharan Kolluru | GitHub Actions CI and an actual deployment
 
 CI runs the lint checks and 25 tests, then builds our container and publishes it to GHCR. We chose GHCR so we didn't need an Azure registry.
 
 Production deployment requires approval. GitHub then signs in through OIDC using a managed identity. We store only the client, tenant and subscription identifiers as GitHub secrets. The identity has Contributor access to our project resource group, and the owner sets up the runtime data roles.
 
-1:45–3:20 | Ayushi | Valid upload, dashboard, rejected container and poison queue
+1:45–3:20 | Patel Ayushiben Vijaybhai | Valid upload, dashboard, rejected container and poison queue
 
 Now we'll upload a new valid file to input/. Its name is unique, so we can identify the new result.
 
@@ -37,7 +37,7 @@ Now we upload the invalid sample. It has a negative measurement. In rejected/, t
 
 This poison-queue message is from our earlier missing-file test. There were five failed worker attempts before the message moved to the poison queue. Our result ID uses a hash of the blob name and ETag. Retries reuse a saved output and repair the database record if needed. Processing is still at least once; we don't claim exactly-once execution.
 
-3:20–4:15 | Sai sharan | Application Insights, KQL and Azure alert page
+3:20–4:15 | Sai sharan Kolluru | Application Insights, KQL and Azure alert page
 
 We send telemetry to Application Insights. Our two model metrics are inference count and model latency.
 
@@ -49,7 +49,7 @@ We deliberately caused the missing-file failures earlier. The pipeline-errors al
 
 We used Spain Central after checking our subscription's allowed regions and service availability. Local CLI sign-in was blocked by the school's policy, so we used authenticated portal Cloud Shell. We also corrected an OIDC subject mismatch.
 
-4:15–4:50 | Sai sharan | Budget, replicas and closing
+4:15–4:50 | Sai sharan Kolluru | Budget, replicas and closing
 
 All project resources are in rg-projet-iris-ece, with the project and team tags. Our subscription bills in euros, so we configured a EUR22 budget with alerts at 20, 50 and 80 percent. The project limit remains 25 US dollars; alerts don't stop spending.
 

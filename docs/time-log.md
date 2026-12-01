@@ -6,13 +6,13 @@ We have not reconstructed student working hours from automated build timestamps.
 |---|---|---|---|---|
 | 2026-11-30 | Sai sharan Kolluru | Reviewed the brief, supplied team details, selected the public repository and student subscription | To confirm | Confirm actual start/end times |
 | 2026-11-30 | Sai sharan Kolluru | Tried school sign-in and supplied screenshots; approved the scoped Azure setup | To confirm | CLI device flow returned 53003; portal Cloud Shell was accessible |
-| YYYY-MM-DD | [Teammate name] | [Real task completed] | [Minutes] | [Blocker, if any] |
-| YYYY-MM-DD | [Teammate name] | [Real task completed] | [Minutes] | [Blocker, if any] |
+| YYYY-MM-DD | Ashwini Pillanna | [Real task completed] | [Minutes] | [Blocker, if any] |
+| YYYY-MM-DD | Patel Ayushiben Vijaybhai | [Real task completed] | [Minutes] | [Blocker, if any] |
 
 | Member | Total minutes | Total hours |
 |---|---:|---:|
 | Sai sharan Kolluru | To confirm | To confirm |
-| [Teammate name] | To fill from actual sessions | To fill |
-| [Teammate name] | To fill from actual sessions | To fill |
+| Ashwini Pillanna | To fill from actual sessions | To fill |
+| Patel Ayushiben Vijaybhai | To fill from actual sessions | To fill |
 
-We sum the confirmed minutes for each member and divide by 60. These placeholders must be completed before D4 is ready to submit. Our named team is Ashwini Pillanna, Ayushi and Sai sharan Kolluru; speaking allocations are not evidence of work sessions.
+We sum the confirmed minutes for each member and divide by 60. These placeholders must be completed before D4 is ready to submit. Our named team is Ashwini Pillanna, Patel Ayushiben Vijaybhai and Sai sharan Kolluru; speaking allocations are not evidence of work sessions.

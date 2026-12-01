@@ -1,6 +1,6 @@
 # Cost report — draft until day-15 measurement
 
-Team: Ashwini Pillanna, Ayushi, Sai sharan Kolluru. Project: Iris event-driven ML. Budget: $25 total of Azure for Students credit; target below $5. We use Sai sharan’s existing Azure for Students subscription and selected Spain Central after checking policy and Flex support.
+Team: Ashwini Pillanna, Patel Ayushiben Vijaybhai, Sai sharan Kolluru. Project: Iris event-driven ML. Budget: $25 total of Azure for Students credit; target below $5. We use Sai sharan’s existing Azure for Students subscription and selected Spain Central after checking policy and Flex support.
 
 | Service | 15-day planning allowance (USD) | Assumption |
 |---|---:|---|

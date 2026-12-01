@@ -36,19 +36,19 @@ def footer(canvas, doc):
     canvas.line(42, 37, A4[0] - 42, 37)
     canvas.setFont("Helvetica", 8)
     canvas.setFillColor(INK)
-    canvas.drawString(42, 24, "ECE Paris | Iris capstone | Prepared 30 November 2026")
+    canvas.drawString(42, 24, "ECE Paris | Iris capstone | Updated 1 December 2026")
     canvas.drawRightString(A4[0] - 42, 24, str(doc.page))
 
 
 def build(name, story):
     SimpleDocTemplate(str(OUT / name), pagesize=A4, rightMargin=42, leftMargin=42,
                       topMargin=42, bottomMargin=50, title=name.replace("-", " "),
-                      author="Ashwini Pillanna; Ayushi; Sai sharan Kolluru").build(story, onFirstPage=footer, onLaterPages=footer)
+                      author="Ashwini Pillanna; Patel Ayushiben Vijaybhai; Sai sharan Kolluru").build(story, onFirstPage=footer, onLaterPages=footer)
 
 
 def main():
     cost = [p("Project cost report", "TitleIris"), p("DRAFT - complete with real D15 costs and post-defence deletion evidence."),
-            p("Ashwini Pillanna / Ayushi / Sai sharan Kolluru"),
+            p("Ashwini Pillanna / Patel Ayushiben Vijaybhai / Sai sharan Kolluru"),
             p("We use Azure for Students in Spain Central. Our project limit is US$25 and our target is below US$5. Cosmos Free Tier and the project budget were created on 30 November."),
             table([["Service", "15-day allowance", "Assumption"],
                    ["Functions / Container Apps / Event Grid", "$0.50", "Small workload, zero idle replicas"],
@@ -68,7 +68,7 @@ def main():
             p("Pending. Attach az group exists = false and az group list -o table. Check for project-owned DefaultResourceGroup leftovers. Record deletion date; no project resources should remain active 48 hours after defence.")]
     build("cost-report-draft.pdf", cost)
     guide = [p("Iris capstone\nSubmission guide", "TitleIris"),
-             p("Ashwini Pillanna / Ayushi / Sai sharan Kolluru"),
+             p("Ashwini Pillanna / Patel Ayushiben Vijaybhai / Sai sharan Kolluru"),
              p("Repository: https://github.com/saisharan29/azure-iris-capstone"),
              p("What you need to submit", "SectionIris"),
              table([["Deliverable", "Contents", "Remaining evidence"],
@@ -102,7 +102,7 @@ def main():
     notes = [p("Defence and recording notes", "TitleIris"), p("Ten-minute presentation + five-minute questions"),
              p("Ashwini Pillanna | 0:00-3:00", "SectionIris"),
              p("Introduce the flow. Explain Iris attribution, four features, seed, separate test set, train-only scaling, logistic regression and baseline. Present both metrics and the small-test-set limitation."),
-             p("Ayushi | 3:00-6:00", "SectionIris"),
+             p("Patel Ayushiben Vijaybhai | 3:00-6:00", "SectionIris"),
              p("Demonstrate valid input and automatic dashboard refresh. Show invalid rejection and poison behavior. Explain at-least-once delivery, blob name + ETag identity, create-only output and retry repair of metadata."),
              p("Sai sharan Kolluru | 6:00-8:30", "SectionIris"),
              p("Show CI, OIDC identity and approved deployment. Explain why the owner assigns roles. Show custom metrics, KQL and the fired alert. Present the actual region and student subscription restrictions."),

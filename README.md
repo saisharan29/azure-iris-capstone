@@ -4,7 +4,7 @@
 
 ECE Paris · Distributed Systems and AI · Capstone 2026–2027.
 
-**Team:** Ashwini Pillanna, Ayushi, Sai sharan Kolluru.
+**Team:** Ashwini Pillanna, Patel Ayushiben Vijaybhai, Sai sharan Kolluru.
 
 We built a pipeline that predicts an Iris species from four measurements in a JSON file. We validate each uploaded file, send it through a queue, call our FastAPI model, save the result and display it in a dashboard. We kept this capstone separate from our earlier `iris-api-lab5` repository because this assignment uses Functions and Container Apps.
 

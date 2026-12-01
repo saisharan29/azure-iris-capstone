@@ -2,11 +2,11 @@
 
 0:00-1:00: introduce the problem and trace one file through the architecture.
 
-1:00-3:00, Ashwini: explain Iris, CC BY 4.0, four measurements, 120/30 stratified split, seed 42, train-only scaling, logistic regression and the majority-class baseline. Accuracy and macro-F1 measure different aspects; the small test set is a limitation. Probabilities are not guaranteed calibrated confidence.
+1:00-3:00, Ashwini Pillanna: explain Iris, CC BY 4.0, four measurements, 120/30 stratified split, seed 42, train-only scaling, logistic regression and the majority-class baseline. Accuracy and macro-F1 measure different aspects; the small test set is a limitation. Probabilities are not guaranteed calibrated confidence.
 
-3:00-6:00, Ayushi: live valid upload and dashboard, invalid file rejection, poison queue. Explain at-least-once delivery. SHA-256(name, ETag) identifies a version. Conditional reads reject overwritten files. The first output write wins; retries repair metadata from that output. Concurrent retries may compute twice, but persist one result. Exactly-once execution is not claimed.
+3:00-6:00, Patel Ayushiben Vijaybhai: live valid upload and dashboard, invalid file rejection, poison queue. Explain at-least-once delivery. SHA-256(name, ETag) identifies a version. Conditional reads reject overwritten files. The first output write wins; retries repair metadata from that output. Concurrent retries may compute twice, but persist one result. Exactly-once execution is not claimed.
 
-6:00-8:30, Sai sharan: demonstrate CI and OIDC. Explain Contributor only on the group; the owner applies role assignments. One region, Flex 512 MB, Container Apps 0.25 vCPU/0.5 GiB and 0-2 replicas. Show custom metrics and the real fired alert.
+6:00-8:30, Sai sharan Kolluru: demonstrate CI and OIDC. Explain Contributor only on the group; the owner applies role assignments. One region, Flex 512 MB, Container Apps 0.25 vCPU/0.5 GiB and 0-2 replicas. Show custom metrics and the real fired alert.
 
 8:30-10:00: costs and actual restrictions encountered, then cleanup plan. Use actual measured cloud results; do not present prepared templates as evidence.
 
@@ -26,8 +26,8 @@
 
 ## Cross-topic practice
 
-- Ashwini answers a pipeline question: if Cosmos fails after the output blob is written, how does the retry avoid replacing the result?
-- Ayushi answers a security question: why can the GitHub identity deploy but not assign roles, and what does OIDC replace?
-- Sai sharan answers a model question: why fit the scaler only on training data, and why compare accuracy with macro-F1 and a baseline?
+- Ashwini Pillanna answers a pipeline question: if Cosmos fails after the output blob is written, how does the retry avoid replacing the result?
+- Patel Ayushiben Vijaybhai answers a security question: why can the GitHub identity deploy but not assign roles, and what does OIDC replace?
+- Sai sharan Kolluru answers a model question: why fit the scaler only on training data, and why compare accuracy with macro-F1 and a baseline?
 
 These speaking allocations are suggestions for rehearsal. Each member must review the code they explain; they are not claims about who completed the implementation.
