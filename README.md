@@ -8,14 +8,14 @@ ECE Paris · Distributed Systems and AI · Capstone 2026–2027.
 
 We built a pipeline that predicts an Iris species from four measurements in a JSON file. We validate each uploaded file, send it through a queue, call our FastAPI model, save the result and display it in a dashboard. We kept this capstone separate from our earlier `iris-api-lab5` repository because this assignment uses Functions and Container Apps.
 
-**Status on 30 November 2026:** deployed and tested on Azure for Students in Spain Central. A valid upload reached output storage and Cosmos in **18.68 seconds**. Invalid input was rejected, a missing-file message failed five times and reached the poison queue, the alert fired, and the API returned to zero replicas. The live dashboard picked up a new result on its 30-second timer.
+**Status updated 1 December 2026:** deployed on Azure for Students in Spain Central. CI and deployment passed again on 1 December. In our end-to-end tests on 30 November, a valid upload reached output storage and Cosmos in **18.68 seconds**. Invalid input was rejected, a missing-file message failed five times and reached the poison queue, the alert fired, and the API returned to zero replicas. The live dashboard picked up a new result on its 30-second timer.
 
 - [Live dashboard](https://stiris84e566a3.z43.web.core.windows.net/)
 - [API documentation](https://api-iris-84e566a3.purplemeadow-c69e1809.spaincentral.azurecontainerapps.io/docs)
 - [Recent results](https://func-iris-84e566a3.azurewebsites.net/api/recent)
 - [Every requirement and its status](docs/submission-checklist.md)
 
-We prepared a 4:50 edited video draft and a version without captions. The team has chosen to replace that draft with a real screen recording and add its own narration afterwards; that recording is postponed. The defence, confirmed student time entries, D15 cost reading and post-defence deletion remain open. See the [current handover](docs/handover.md) and [spoken demo guide](docs/demo-spoken-script.txt).
+Demo video: final recording pending.
 
 ![Live Azure dashboard with five results](docs/screenshots/dashboard-results.jpg)
 
@@ -39,7 +39,7 @@ flowchart LR
   I --> L[Error alert / email]
 ```
 
-The three Functions share one Python 3.12 Flex Consumption app with 512 MB instances. Container Apps uses 0.25 vCPU, 0.5 GiB and 0–2 replicas. One explicitly provisioned Log Analytics workspace has a 0.2 GB/day cap. Blob storage is Standard LRS with versioning enabled. Cosmos has Free Tier and a database with 400 shared RU/s; Table Storage is an explicit fallback if capacity or existing Free Tier use prevents Cosmos.
+The three Functions share one Python 3.12 Flex Consumption app with 512 MB instances. Container Apps uses 0.25 vCPU, 0.5 GiB and zero to two replicas. We created one Log Analytics workspace with a 0.2 GB/day cap. Blob storage is Standard LRS with versioning enabled. We use Cosmos Free Tier with 400 shared RU/s for the database. The code also supports Table Storage if Cosmos capacity is unavailable or the subscription already uses its Free Tier allowance elsewhere.
 
 ## Dataset and model
 
@@ -52,7 +52,7 @@ We chose Iris because it is small, openly licensed and fast enough for CPU infer
 | Accuracy | 0.9333 | 0.3333 |
 | Macro-F1 | 0.9333 | 0.1667 |
 
-Artifact: `model/model-1.0.0.joblib`, 1,668 bytes in the initial local build. Model-only p95 CPU latency in that run: about 0.89 ms (100 single-row calls; hardware-dependent, not end-to-end cloud latency). Exact run measurements and split indices are in [metrics.json](model/metrics.json). Retraining may update latency. Never load a model supplied by an untrusted user: joblib is executable serialization.
+We saved the trained model as `model/model-1.0.0.joblib`, which was 1,668 bytes in the initial local build. We timed 100 single-row predictions locally. The p95 was about 0.89 ms, meaning roughly 95% of those calls finished within that time. This measures only the model on that machine; the full Azure pipeline takes longer. Exact measurements and the rows used for training and testing are in [metrics.json](model/metrics.json). Retraining may change the timings. We only load our own trusted model file because loading a joblib file can execute code.
 
 ## Run locally
 
@@ -87,9 +87,9 @@ Endpoints: `/health` includes load time; `/version` includes API/model/commit; `
 ## Deploy step by step
 
 1. Use the existing **Azure for Students** subscription, owned by the integration member. Do not upgrade to Pay-As-You-Go or add a new paid subscription. Install [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) and GitHub CLI. Run `az login` and `gh auth login`; never put credentials in configuration files.
-2. `az account list -o table` and select the student subscription. Copy `infra/config.example.json` to ignored `infra/config.json`. Fill subscription ID, a globally unique 6–10 character lowercase suffix, and an allowed region. Team label defaults to `iris-ece`. Alert email is prefilled from the team owner's instruction.
+2. `az account list -o table` and select the student subscription. Copy `infra/config.example.json` to ignored `infra/config.json`. Fill subscription ID, a globally unique 6–10 character lowercase suffix, and an allowed region. Team label defaults to `iris-ece`.
 3. Run `python infra/manage.py preflight`. Inspect `az policy assignment list --disable-scope-strict-match` and `az functionapp list-flexconsumption-locations`. The region must be allowed by the subscription and offer Flex and Container Apps. Record the actual choice and justification below. Register providers if preflight indicates they are absent.
-4. Ensure GitHub CI is green and the versioned GHCR image exists. **A public repository does not automatically make its GHCR package public.** In your GitHub profile → Packages → `azure-iris-capstone/api` → Package settings, set package visibility to public. Verify anonymous pull before Azure creation. Do not substitute a long-lived Azure password.
+4. Ensure GitHub CI is green and the versioned GHCR image exists. CI publishes `ghcr.io/saisharan29/azure-iris-capstone/api` with both the `1.0.0` tag and the full commit SHA as a second tag. Deployment selects the SHA tag so we know which commit is running. **A public repository does not automatically make its GHCR package public.** In your GitHub profile → Packages → `azure-iris-capstone/api` → Package settings, set package visibility to public. Verify anonymous pull before Azure creation. Do not substitute a long-lived Azure password.
 5. Configure GitHub environment `production` with a required reviewer and only branch `main`. The project owner can review the deployment; a teammate reviewer gives stronger separation. The provided workflow already references this environment.
 6. Confirm `budget_amount` is 22 for our EUR subscription, then run `python infra/manage.py bootstrap` as subscription owner. This provisions our EUR22 budget first, then Cosmos (to test region capacity), storage, capped monitoring, Container Apps, Functions, managed identities, owner-applied roles and the error alert. The three OIDC identifiers are stored as GitHub **secrets**; resource names use repository variables. No Azure password or key is stored in GitHub. The command stops on any failed operation; inspect and resolve the error rather than repeatedly provisioning new resources.
 7. In GitHub Actions run **Deploy** on main and approve the production environment. CI must have succeeded for that exact commit. The deploy job updates the immutable SHA-tagged image, remotely builds the Functions package, and uploads the dashboard. Contributor is scoped to the project group; it cannot assign roles. Dashboard upload uses a temporary in-memory account key retrieved with that role, masked in logs; no key is stored in GitHub or the repository. Functions use managed identity for blob/queue/database access.
@@ -119,15 +119,19 @@ Queue message before base64 encoding:
 {"blobName":"setosa.json","etag":"0xEXAMPLE","size":35,"timestamp":"2026-11-30T12:00:00+00:00"}
 ```
 
-The dispatcher requires `.json`, <=16 KiB, four finite measurements, and no unknown fields. It validates the event's storage host, reads the actual blob properties and downloads with an ETag condition. Invalid files are copied to `rejected/<id>/<name>` with `reason.json`. Input originals remain for traceability. Encoding is base64 at queue transport, matching `host.json`.
+The dispatcher accepts `.json` files up to 16 KiB. Each file must contain four finite measurements greater than zero and at most 20 cm, with no extra fields. We check that the event points to our storage account, then read the file's actual size and ETag. The ETag lets us check that the file has not changed since the event was sent. Invalid files are copied to `rejected/<id>/<name>` with a `reason.json` file explaining the error. We keep the original input so we can inspect it later. The queue sends the JSON message using base64 encoding, as configured in `host.json`.
 
-The worker reuses one HTTP client with a 50-second timeout (10 seconds to connect). The ID is SHA-256 of an unambiguous `[blobName, ETag]` encoding. It first checks an immutable output artifact. A create-only blob write selects one result if concurrent workers race; Cosmos upsert (or Table replace) uses that selected result. A database outage is repaired on retry without rerunning a completed inference. Processing remains **at least once**: concurrent invocations can call the API twice, but persist one result. Completion metrics count attempts; KQL deduplicates result IDs for unique counts.
+The worker calls the API through one reused HTTP client, with a 50-second timeout and 10 seconds allowed to connect. We give each file version an ID by hashing `[blobName, ETag]` with SHA-256. Before making a prediction, the worker checks whether that ID already has a result in `output/`. If it does, the worker reuses the saved result.
 
-If the input has been overwritten, ETag reads fail rather than treating newer bytes as the old event. The old message can poison while a new BlobCreated event processes the new version. This is an explicit tradeoff; version-ID-based downloads would be an extension. No cross-service transaction is claimed.
+Two workers can receive the same message at the same time and both call the API. Only the first output write is accepted; both workers then use that saved result when writing to Cosmos. The Table Storage fallback follows the same rule. This gives us one stored result even if the prediction runs twice. If the database write fails after the output was saved, a retry copies the saved result into the database without calling the model again. The storage and database writes are separate, so they can be temporarily out of sync until a retry succeeds.
+
+If a file is overwritten while its message is waiting, the worker's ETag check stops it from reading the new file as if it were the old one. The old message can reach the poison queue after five failed attempts. A new BlobCreated event starts processing the new version. We do not currently use Blob version IDs to download the older version.
 
 ## Monitoring
 
-Use the Log Analytics workspace tables below, not the differently named Application Insights classic aliases. Full queries: [observability.kql](docs/observability.kql). Custom metrics include `inference_count` and `model_latency_ms` from the API, plus pipeline completion/errors. Avoid sampling away all small demo runs; keep the query time window broad enough for ingestion delay.
+We send logs and metrics to Application Insights and query them in our Log Analytics workspace. The API records `inference_count` and `model_latency_ms`; the Functions also record completed processing attempts and errors. A retry can add another completion record for the same result, so the first query counts distinct result IDs. The full queries are in [observability.kql](docs/observability.kql).
+
+Run these queries in the Log Analytics workspace, where the tables are named `AppTraces` and `AppRequests`. Logs can take time to appear, so choose a time range that includes the test. Sampling can hide records from a small demo run, so check that setting if expected records are missing.
 
 **Inferences per hour**
 ```kusto
@@ -159,18 +163,21 @@ AppRequests
 ```
 ![Actual Azure query result](docs/screenshots/kql-http.png)
 
-The scheduled alert computes `pipeline_failed` events per minute over a 15-minute window. An error rate >0 notifies the team's email action group. A separate plain error trace is emitted because exception details can be exported to AppExceptions instead of AppTraces. Our deliberately missing-file queue message produced five failed worker requests. Azure recorded the alert as Fired at 19:34:53 UTC on 30 November. The email action group was configured and its action was not suppressed; inbox receipt has not been independently checked. See [fired alert](docs/screenshots/alert-fired.png), [retry count](docs/screenshots/poison-five-attempts.png) and [custom metrics](docs/screenshots/custom-metrics.png).
+Our alert checks `pipeline_failed` logs over a 15-minute window and calculates the number of failures per minute. A rate above zero triggers the team's email action group. We write a separate error log for this query because Azure can put exception details in `AppExceptions`, while the alert reads `AppTraces`.
+
+To test it, we queued a message pointing to a missing file. The worker failed five times, and Azure recorded the alert as Fired at 19:34:53 UTC on 30 November. Azure showed that the email action was not suppressed. We have not yet checked whether the message arrived in the inbox. See the [fired alert](docs/screenshots/alert-fired.png), [five failed attempts](docs/screenshots/poison-five-attempts.png) and [custom metrics](docs/screenshots/custom-metrics.png).
 
 We chose public GHCR because GitHub Actions could build and publish our image without an Azure registry. Anonymous image access was checked. This avoids ACR charges and the student restriction on ACR Tasks. We chose Cosmos Free Tier because it fits the required metadata model. Creation succeeded with 400 shared RU/s, so we did not need the Table Storage fallback.
 
 ## Security and cost boundaries
 
-- No committed passwords, storage keys, publish profiles or cloud connection strings. Runtime settings are configured by the owner; OIDC uses short-lived tokens.
-- The GitHub identity has Contributor only on this project group. Function identity has the specific storage/data roles. The owner performs RBAC once.
-- Anonymous `/api/recent` is intentional for this non-sensitive educational dataset. CORS is restricted to the dashboard origin, but is not authentication.
-- The public prediction API has bounded input, but no user authentication/rate limiting. Limit public exposure to the demonstration; an internet-facing production system needs ingress controls and abuse protection.
-- Budget alerts at 20/50/80% are notifications, not a hard cap. Review accumulated spend, including any consumption already using shared free grants. Respect the $25 project total even if the project spans two budget months.
-- Daily ingestion cap is a safeguard, not guaranteed maximum billing. Application Insights may stop ingesting when capped. Verify that only the explicitly created workspace exists.
+- We keep all Azure project resources in `rg-projet-iris-ece`, with the tags `projet=dscc` and `equipe=iris-ece`. Both group tags are recorded in our [Azure checks from 30 November](docs/evidence/foundation.json).
+- We have not committed passwords, storage keys, publish profiles or connection strings. GitHub Actions signs in through OIDC using a short-lived token. The three Azure GitHub secrets hold only the client, tenant and subscription IDs. The owner configures the Azure runtime settings.
+- The GitHub managed identity has Contributor access only to our project group. The Functions have separate permissions to read and write the storage and database data they need. The subscription owner sets up these roles once. Dashboard deployment briefly retrieves a storage key in memory and masks it in the logs; it does not save that key in GitHub or the repository.
+- We allow `/api/recent` to be read without signing in because it contains only non-sensitive Iris results. CORS allows browser requests from our dashboard origin. It does not stop someone calling the endpoint directly.
+- The prediction API checks the four measurement values, but has no user login or rate limit. We limit its public use to this demonstration with non-sensitive data. A production service would need access controls and protection against excessive requests.
+- Our budget sends alerts at 20%, 50% and 80%. It does not stop resources or spending. We need to check the total cost across November and December and stay below US$25, including any usage that exceeds free allowances shared with other courses.
+- We set the Log Analytics daily cap to 0.2 GB. Reaching it can stop new logs from appearing in Application Insights, and it does not guarantee a maximum bill. We also check that Azure has not created extra workspaces.
 
 ## Student subscription restrictions
 
